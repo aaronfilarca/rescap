@@ -136,8 +136,22 @@
       background-color: color-mix(in srgb, var(--error) 8%, var(--background));
     }
 
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.32rem;
+    }
+    .input-prefix {
+      font-family: Verdana, "Segoe UI", Arial, sans-serif;
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--primary);
+      white-space: nowrap;
+      user-select: none;
+    }
     .drill-input {
       width: 100%;
+      min-width: 0;
       padding: 0.5rem 0.65rem;
       border-radius: 0.45rem;
       border: 1.5px solid var(--border);
@@ -391,7 +405,7 @@
           <div class="stat-card text-xs space-y-1">
             <div><strong>SMD R / L Rules:</strong> <code>4R7 = 4.7 &Omega;</code>, <code>R047 = 0.047 &Omega;</code> (R = &Omega; decimal); <code>10L0 = 10 m&Omega;</code> (L = m&Omega; decimal).</div>
             <div><strong>Polarity:</strong> <strong>Al Electrolytic</strong> stripe + shorter lead = <strong>&minus;</strong> &nbsp;|&nbsp; <strong>Tantalum</strong> white band + longer lead = <strong>+</strong>.</div>
-            <div><strong>Accepted Inputs:</strong> Mult: <code>100</code>, <code>1k</code>, <code>10^2</code>, <code>0.1</code> &bull; Final R: <code>4.7k</code>, <code>4700</code> &bull; Final C: <code>47n</code>, <code>0.1uF</code>, <code>100pF</code>.</div>
+            <div><strong>Accepted Inputs:</strong> Mult: type exponent in <code>&times;10^___</code> (e.g. <code>2</code>, <code>3</code>, <code>-1</code>) &bull; Final R: <code>4.7k</code>, <code>4700</code> &bull; Final C: <code>47n</code>, <code>0.1uF</code>, <code>100pF</code>.</div>
           </div>
         </div>
 
@@ -518,6 +532,14 @@
       return Number.isFinite(v) ? v : NaN;
     }
 
+    // Parses exponent for 10^___ inputs: accepts "2", "-1", "+3", "10^2", "10^-1"
+    function parseExponent(raw) {
+      let s = String(raw || '').trim().replace(/\s+/g, '').replace(/^[x×\*]/i, '');
+      s = s.replace(/^10\^/, '').replace(/−/g, '-');
+      if (!/^[+-]?\d+$/.test(s)) return NaN;
+      return parseInt(s, 10);
+    }
+
     // Parses multipliers: "100", "x100", "1k", "10k", "1M", "10^2", "10^-1", "0.1", "1e3"
     function parseMultiplier(raw) {
       let s = String(raw || '').trim().replace(/,/g, '').replace(/\s+/g, '');
@@ -595,16 +617,17 @@
       return {
         label: `Band ${idx + 1} (Mult)`,
         colorKey,
-        placeholder: 'e.g. 100, 1k, 10^2',
-        expectedText: c.multLbl,
+        prefix: '10^',
+        placeholder: '-2 to 9',
+        expectedText: `${c.exp}`,
         check(raw) {
-          const v = parseMultiplier(raw);
-          const ok = approxEq(v, c.mult);
+          const e = parseExponent(raw);
+          const ok = Number.isInteger(e) && e === c.exp;
           return {
             ok,
             explain: ok
-              ? `✓ ${c.name} = ${c.multLbl} ${unitName}`
-              : `✗ ${c.name} = ${c.multLbl} ${unitName}`
+              ? `✓ ${c.name} = 10^${c.exp} (${cleanNum(c.mult)} ${unitName})`
+              : `✗ ${c.name} = 10^${c.exp} (${cleanNum(c.mult)} ${unitName})`
           };
         }
       };
@@ -1130,10 +1153,10 @@
               }
             },
             {
-              label: '3rd Digit (Mult)', placeholder: 'e.g. 1000, 1k, 10^3', expectedText: multLbl,
+              label: '3rd Digit (Mult)', prefix: '10^', placeholder: '0–5', expectedText: `${exp}`,
               check(raw) {
-                const ok = approxEq(parseMultiplier(raw), mult);
-                return { ok, explain: ok ? `✓ ${exp} → ${multLbl}` : `✗ 3rd digit ${exp} means ${multLbl} (add ${exp} zeros)` };
+                const ok = parseExponent(raw) === exp;
+                return { ok, explain: ok ? `✓ 10^${exp} = ×${cleanNum(mult)}` : `✗ 3rd digit is ${exp} → 10^${exp} (×${cleanNum(mult)})` };
               }
             },
             makeFinalOhmsField(ohms, base, `×10^${exp}`)
@@ -1174,8 +1197,8 @@
               check(raw) { const ok = parsePlainNum(raw) === d3; return { ok, explain: ok ? `✓ 3rd digit = ${d3}` : `✗ 3rd digit is ${d3}` }; }
             },
             {
-              label: '4th Digit (Mult)', placeholder: 'e.g. 100, 1k, 10^2', expectedText: multLbl,
-              check(raw) { const ok = approxEq(parseMultiplier(raw), mult); return { ok, explain: ok ? `✓ ${exp} → ${multLbl}` : `✗ 4th digit ${exp} means ${multLbl}` }; }
+              label: '4th Digit (Mult)', prefix: '10^', placeholder: '0–3', expectedText: `${exp}`,
+              check(raw) { const ok = parseExponent(raw) === exp; return { ok, explain: ok ? `✓ 10^${exp} = ×${cleanNum(mult)}` : `✗ 4th digit is ${exp} → 10^${exp} (×${cleanNum(mult)})` }; }
             },
             makeFinalOhmsField(ohms, base, `×10^${exp}`)
           ],
@@ -1321,8 +1344,8 @@
             check(raw) { const ok = parsePlainNum(raw) === d2; return { ok, explain: ok ? `✓ 2nd digit = ${d2}` : `✗ 2nd digit of "${code}" is ${d2}` }; }
           },
           {
-            label: '3rd Digit (Mult pF)', placeholder: 'e.g. 1000, 1k, 10^3', expectedText: multLbl,
-            check(raw) { const ok = approxEq(parseMultiplier(raw), mult); return { ok, explain: ok ? `✓ ${exp} → ${multLbl} pF` : `✗ 3rd digit ${exp} means ${multLbl} pF` }; }
+            label: '3rd Digit (Mult pF)', prefix: '10^', placeholder: '0–6', expectedText: `${exp}`,
+            check(raw) { const ok = parseExponent(raw) === exp; return { ok, explain: ok ? `✓ 10^${exp} pF = ×${cleanNum(mult)} pF` : `✗ 3rd digit is ${exp} → 10^${exp} pF` }; }
           },
           makeFinalCapField(pf, base, `×10^${exp}`)
         ],
@@ -1347,10 +1370,11 @@
         bandKeys: null,
         fields: [
           {
-            label: `Prefix "${prefixChar}" (×10^n)`, placeholder: 'e.g. 1, 10, 100, 1000', expectedText: `×${item.pre}`,
+            label: `Prefix "${prefixChar}" Mult`, prefix: '10^', placeholder: '0–3', expectedText: `${prefixChar}`,
             check(raw) {
-              const ok = approxEq(parseMultiplier(raw), item.pre);
-              return { ok, explain: ok ? `✓ Prefix "${prefixChar}" = ×${item.pre}` : `✗ Prefix "${prefixChar}" = ×10^${prefixChar} = ×${item.pre}` };
+              const expVal = parseInt(prefixChar, 10);
+              const ok = parseExponent(raw) === expVal;
+              return { ok, explain: ok ? `✓ Prefix "${prefixChar}" = 10^${prefixChar} (×${item.pre})` : `✗ Prefix "${prefixChar}" = 10^${prefixChar} (×${item.pre})` };
             }
           },
           {
@@ -1690,14 +1714,16 @@
         const colorTagHtml = f.colorKey
           ? `<div id="clr-${idx}" class="text-xs font-bold text-[var(--primary)] flex items-center"></div>`
           : '';
+        const inputRowHtml = f.prefix
+          ? `<div class="input-wrap"><span class="input-prefix">${f.prefix}</span><input id="inp-${idx}" type="text" autocomplete="off" spellcheck="false" class="drill-input" placeholder="${f.placeholder}" data-idx="${idx}" /></div>`
+          : `<input id="inp-${idx}" type="text" autocomplete="off" spellcheck="false" class="drill-input" placeholder="${f.placeholder}" data-idx="${idx}" />`;
         card.innerHTML = `
           <div class="flex items-center justify-between gap-1 text-[11px]">
             <label for="inp-${idx}" class="font-bold text-[var(--foreground)]">${f.label}</label>
             <span class="text-[10px] text-[var(--muted-foreground)]">Enter &check;</span>
           </div>
           ${colorTagHtml}
-          <input id="inp-${idx}" type="text" autocomplete="off" spellcheck="false"
-                 class="drill-input" placeholder="${f.placeholder}" data-idx="${idx}" />
+          ${inputRowHtml}
           <div id="exp-${idx}" class="text-[11px] font-semibold leading-snug min-h-[1.8rem]"></div>
         `;
         grid.appendChild(card);
