@@ -280,6 +280,9 @@
           <button class="pill-btn" data-ind="tcr">TCR (ppm/&deg;C)</button>
           <button class="pill-btn" data-ind="vlet">Voltage Letter</button>
           <button class="pill-btn" data-ind="pol">Polarity (+/&minus;)</button>
+          <button class="pill-btn" data-ind="smd3">SMD 3-Digit</button>
+          <button class="pill-btn" data-ind="smdrl">SMD R / L</button>
+          <button class="pill-btn" data-ind="smdeia">SMD EIA-96</button>
         </div>
       </div>
     </header>
@@ -1842,6 +1845,104 @@
           ],
           answerSummary: `${item.letCh} = ${item.letVal}`,
           summaryRule: `Matsusada voltage letter "${item.letCh}" = ${item.letVal} (prefix ${item.code[0]} → ${item.v}V).`
+        };
+      }
+      if (ind === 'smd3') {
+        const d1 = pickWeighted(effDiff === 'easy' ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 7, 8, 9], (d) => `digit:${d}`);
+        const d2 = pickWeighted(effDiff === 'easy' ? [0, 2, 3, 7] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], (d) => `digit:${d}`);
+        const exp = pickWeighted(effDiff === 'easy' ? [1, 2, 3, 4] : [0, 1, 2, 3, 4, 5, 6], (e) => `mult:${e}`);
+        const code = `${d1}${d2}${exp}`;
+        const base = d1 * 10 + d2;
+        const ohms = base * Math.pow(10, exp);
+        const f = makeFinalOhmsField(ohms, base, `×10^${exp}`);
+        f.trackKeys = [
+          { key: `digit:${d1}`, label: `Digit ${d1}` },
+          { key: `digit:${d2}`, label: `Digit ${d2}` },
+          { key: `mult:${exp}`, label: `10^${exp}` }
+        ];
+        return {
+          deck: 'ind-smd3',
+          badge: 'INDICATOR DRILL: SMD 3-DIGIT',
+          badgeCls: 'badge-res',
+          cat: 'Indicator: SMD 3-Digit',
+          promptText: 'Read the 3-digit SMD chip resistance directly (e.g. 10k, 4.7k, 470) and press Enter!',
+          svg: renderSMDResistorSVG(code, 'Rapid 3-Digit SMD Code'),
+          bandKeys: null,
+          fields: [f],
+          answerSummary: fmtOhmsStr(ohms),
+          summaryRule: `SMD ${code} = ${base} × 10^${exp} Ω = ${fmtOhmsStr(ohms)}.`
+        };
+      }
+      if (ind === 'smdrl') {
+        const rlPool = effDiff === 'easy'
+          ? [
+              { code: '4R7', ohms: 4.7, kind: 'R', disp: '4.7 Ω' },
+              { code: '2R2', ohms: 2.2, kind: 'R', disp: '2.2 Ω' },
+              { code: 'R47', ohms: 0.47, kind: 'R', disp: '0.47 Ω' },
+              { code: '47R', ohms: 47, kind: 'R', disp: '47 Ω' },
+              { code: '10L0', ohms: 0.01, kind: 'L', disp: '10 mΩ (0.01 Ω)' }
+            ]
+          : [
+              { code: 'R047', ohms: 0.047, kind: 'R', disp: '0.047 Ω (47 mΩ)' },
+              { code: '4R7',  ohms: 4.7,   kind: 'R', disp: '4.7 Ω' },
+              { code: 'R22',  ohms: 0.22,  kind: 'R', disp: '0.22 Ω' },
+              { code: '6R8',  ohms: 6.8,   kind: 'R', disp: '6.8 Ω' },
+              { code: 'R471', ohms: 0.471, kind: 'R', disp: '0.471 Ω' },
+              { code: '10L0', ohms: 0.01,  kind: 'L', disp: '10 mΩ (0.01 Ω)' },
+              { code: '4L70', ohms: 0.0047, kind: 'L', disp: '4.7 mΩ (0.0047 Ω)' },
+              { code: '25L0', ohms: 0.025, kind: 'L', disp: '25 mΩ (0.025 Ω)' },
+              { code: '5L00', ohms: 0.005, kind: 'L', disp: '5 mΩ (0.005 Ω)' },
+              { code: '33L0', ohms: 0.033, kind: 'L', disp: '33 mΩ (0.033 Ω)' }
+            ];
+        const c = pickWeighted(rlPool, (x) => `smdrl:${x.kind}`);
+        return {
+          deck: 'ind-smdrl',
+          badge: c.kind === 'L' ? 'INDICATOR DRILL: SMD L-NOTATION (mΩ)' : 'INDICATOR DRILL: SMD R-NOTATION (Ω)',
+          badgeCls: 'badge-res',
+          cat: 'Indicator: SMD R / L',
+          promptText: 'Type the resistance with unit (e.g. 4.7, 0.047, 10m, or 4.7mΩ) and press Enter!',
+          svg: renderSMDResistorSVG(c.code, c.kind === 'L' ? 'L = Decimal in mΩ (milliohms)' : 'R = Decimal in Ω (Ohms)'),
+          bandKeys: null,
+          fields: [
+            {
+              label: 'Resistance (Ω or mΩ)',
+              placeholder: 'e.g. 4.7 or 10m',
+              expectedText: c.kind === 'L' ? `${cleanNum(c.ohms * 1000)}m` : `${c.ohms}`,
+              trackKeys: [{ key: `smdrl:${c.kind}`, label: c.kind === 'L' ? 'SMD L (mΩ)' : 'SMD R (Ω)' }],
+              check(raw) {
+                const v = parseOhmsInput(raw);
+                const ok = approxEq(v, c.ohms);
+                return {
+                  ok,
+                  explain: ok
+                    ? `✓ ${c.code} = ${c.disp}`
+                    : `✗ ${c.code} = ${c.disp} (${c.kind === 'L' ? 'L = decimal in mΩ' : 'R = decimal in Ω'})`
+                };
+              }
+            }
+          ],
+          answerSummary: c.disp,
+          summaryRule: `${c.code} → ${c.disp} (${c.kind === 'L' ? 'replace L with decimal in mΩ' : 'replace R with decimal in Ω'}).`
+        };
+      }
+      if (ind === 'smdeia') {
+        const ec = pickWeighted(EIA96_CASES, (x) => `eia:${x.code}`);
+        const f = makeFinalOhmsField(ec.ohms, ec.base, `×10^${ec.exp}`);
+        f.trackKeys = [
+          { key: `eia:${ec.code}`, label: `EIA ${ec.code}` },
+          { key: `mult:${ec.exp}`, label: `10^${ec.exp}` }
+        ];
+        return {
+          deck: 'ind-smdeia',
+          badge: 'INDICATOR DRILL: SMD EIA-96 (1%)',
+          badgeCls: 'badge-res',
+          cat: 'Indicator: SMD EIA-96',
+          promptText: 'Decode the EIA-96 1% SMD resistor directly (e.g. 4.99k, 100, 10k) and press Enter!',
+          svg: renderSMDResistorSVG(ec.code, 'EIA-96 1% Precision SMD Code'),
+          bandKeys: null,
+          fields: [f],
+          answerSummary: fmtOhmsStr(ec.ohms),
+          summaryRule: `EIA-96 ${ec.code} → "${ec.dCode}" (${ec.base}) × "${ec.lCh}" (10^${ec.exp}) = ${fmtOhmsStr(ec.ohms)}.`
         };
       }
       // ind === 'pol'
