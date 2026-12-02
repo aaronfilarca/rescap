@@ -218,6 +218,7 @@
         </div>
         <div class="flex flex-wrap items-center gap-1.5">
           <button id="btn-theme" class="pill-btn" title="Toggle light/dark theme">Theme</button>
+          <button id="btn-adaptive" class="pill-btn active" title="Weight slower/missed colors & numbers to appear more often">Adaptive: ON</button>
           <button id="btn-labels" class="pill-btn active" title="Shortcut: Alt+C">Band Names: ON</button>
           <button id="btn-cheat" class="pill-btn active" title="Shortcut: Alt+H">Chart Below: ON</button>
           <button id="btn-restart" class="pill-btn active" title="Shortcut: Alt+R">Reset</button>
@@ -311,6 +312,17 @@
     <div class="timer-track">
       <div id="timer-fill" class="timer-fill" style="width: 100%;"></div>
     </div>
+
+    <!-- ADAPTIVE SLOW-SPOT TRACKER BAR -->
+    <section id="adaptive-bar" class="bg-[var(--card)] border border-[var(--border)] rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex flex-wrap items-center gap-1.5">
+        <span class="font-bold uppercase tracking-wide text-[10px] text-[var(--primary)]">Boosted Slow Spots:</span>
+        <div id="adaptive-chips" class="flex flex-wrap items-center gap-1.5 text-[var(--muted-foreground)]">
+          <span>Answer a few boxes to build your personal speed profile (saved automatically).</span>
+        </div>
+      </div>
+      <button id="btn-clear-mem" class="text-[11px] text-[var(--muted-foreground)] hover:underline cursor-pointer">Clear Memory</button>
+    </section>
 
     <!-- ACTIVE DRILL STAGE -->
     <main id="drill-stage" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-5">
@@ -547,6 +559,97 @@
 
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
     const cleanNum = (x) => (Number.isInteger(x) ? String(x) : parseFloat(x.toPrecision(10)).toString());
+
+    // ==================== ADAPTIVE SPEED & WEIGHT MEMORY (localStorage) ====================
+    const ADAPTIVE_STORAGE_KEY = 'rescap_adaptive_v1';
+    let adaptiveMem = { globalAvgMs: 2200, globalN: 0, keys: {} };
+    try {
+      const saved = localStorage.getItem(ADAPTIVE_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed && typeof parsed === 'object' && parsed.keys) adaptiveMem = parsed;
+      }
+    } catch (_) {}
+
+    function saveAdaptiveMem() {
+      try { localStorage.setItem(ADAPTIVE_STORAGE_KEY, JSON.stringify(adaptiveMem)); } catch (_) {}
+    }
+
+    function recordBoxTiming(trackKeys, dtMs, ok) {
+      if (!trackKeys || trackKeys.length === 0) return;
+      const clamped = Math.max(180, Math.min(15000, dtMs));
+      // Update global EMA baseline
+      if (adaptiveMem.globalN === 0) adaptiveMem.globalAvgMs = clamped;
+      else adaptiveMem.globalAvgMs = adaptiveMem.globalAvgMs * 0.88 + clamped * 0.12;
+      adaptiveMem.globalN += 1;
+
+      trackKeys.forEach(({ key, label, hex }) => {
+        let entry = adaptiveMem.keys[key];
+        if (!entry) {
+          entry = { n: 0, avgMs: clamped, missRate: ok ? 0 : 1, label, hex: hex || null };
+          adaptiveMem.keys[key] = entry;
+        } else {
+          entry.avgMs = entry.avgMs * 0.7 + clamped * 0.3;
+          entry.missRate = entry.missRate * 0.72 + (ok ? 0 : 1) * 0.28;
+          if (label) entry.label = label;
+          if (hex) entry.hex = hex;
+        }
+        entry.n += 1;
+      });
+      saveAdaptiveMem();
+      renderAdaptiveBar();
+    }
+
+    function getAdaptiveWeight(key) {
+      if (typeof state !== 'undefined' && state && state.adaptive === false) return 1;
+      const entry = adaptiveMem.keys[key];
+      if (!entry || entry.n === 0) return 1;
+      const base = Math.max(600, adaptiveMem.globalAvgMs || 2200);
+      const ratio = entry.avgMs / base;
+      let w = ratio > 1.08 ? Math.min(4.2, Math.pow(ratio, 1.65)) : Math.max(0.65, ratio);
+      w += entry.missRate * 2.8;
+      return Math.max(0.6, Math.min(6.0, w));
+    }
+
+    function pickWeighted(arr, keyFn) {
+      if (!arr || arr.length === 0) return undefined;
+      if (typeof state !== 'undefined' && state && state.adaptive === false) return pick(arr);
+      const weights = arr.map((item) => {
+        const k = keyFn(item);
+        return Array.isArray(k) ? Math.max(...k.map(getAdaptiveWeight)) : getAdaptiveWeight(k);
+      });
+      const total = weights.reduce((a, b) => a + b, 0);
+      let r = Math.random() * total;
+      for (let i = 0; i < arr.length; i++) {
+        r -= weights[i];
+        if (r <= 0) return arr[i];
+      }
+      return arr[arr.length - 1];
+    }
+
+    function renderAdaptiveBar() {
+      const chips = document.getElementById('adaptive-chips');
+      if (!chips) return;
+      const base = Math.max(600, adaptiveMem.globalAvgMs || 2200);
+      const ranked = Object.entries(adaptiveMem.keys)
+        .map(([key, e]) => ({ key, ...e, w: getAdaptiveWeight(key), ratio: e.avgMs / base }))
+        .filter((x) => x.w >= 1.25)
+        .sort((a, b) => b.w - a.w)
+        .slice(0, 6);
+
+      if (adaptiveMem.globalN < 2) {
+        chips.innerHTML = '<span>Answer a few boxes to build your personal speed profile (saved automatically).</span>';
+        return;
+      }
+      if (ranked.length === 0) {
+        chips.innerHTML = `<span style="color:var(--success);font-weight:600;">Even pace across all items! (Avg ${(base / 1000).toFixed(1)}s/box)</span>`;
+        return;
+      }
+      chips.innerHTML = ranked.map((x) => {
+        const dot = x.hex ? `<span class="swatch-dot" style="background:${x.hex};width:0.7rem;height:0.7rem;"></span>` : '';
+        return `<span class="stat-card py-0.5 px-2 text-[11px] font-semibold text-[var(--foreground)]">${dot}${x.label} <span class="text-[var(--warning)]">${(x.avgMs / 1000).toFixed(1)}s &bull; ${x.w.toFixed(1)}&times;</span></span>`;
+      }).join('');
+    }
     const fmtOhmsStr = (ohms) => {
       if (ohms >= 1e9) return `${cleanNum(ohms / 1e9)} GΩ`;
       if (ohms >= 1e6) return `${cleanNum(ohms / 1e6)} MΩ`;
@@ -651,12 +754,16 @@
       return NaN;
     }
 
-    // Reusable field builders (every single box returns { ok, explain }!)
+    // Reusable field builders (every single box returns { ok, explain } + trackKeys for adaptive timing!)
     function makeDigitBandField(idx, colorKey) {
       const c = COLORS[colorKey];
       return {
         label: `Band ${idx + 1} (Digit)`,
         colorKey,
+        trackKeys: [
+          { key: `color:${colorKey}`, label: c.name, hex: c.hex },
+          { key: `digit:${c.digit}`, label: `Digit ${c.digit}` }
+        ],
         placeholder: '0–9',
         expectedText: `${c.digit}`,
         check(raw) {
@@ -678,6 +785,10 @@
       return {
         label: `Band ${idx + 1} (Mult)`,
         colorKey,
+        trackKeys: [
+          { key: `color:${colorKey}`, label: c.name, hex: c.hex },
+          { key: `mult:${c.exp}`, label: `10^${c.exp}` }
+        ],
         prefix: '10^',
         placeholder: '-2 to 9',
         expectedText: `${c.exp}`,
@@ -700,6 +811,10 @@
       return {
         label: `Band ${idx + 1} (Tol %)`,
         colorKey,
+        trackKeys: [
+          { key: `color:${colorKey}`, label: c.name, hex: c.hex },
+          { key: `${isCap ? 'ctol' : 'rtol'}:${colorKey}`, label: `${c.name} ±${tol}%`, hex: c.hex }
+        ],
         placeholder: 'e.g. 5 or 1',
         expectedText: `±${tol}%`,
         check(raw) {
@@ -720,6 +835,10 @@
       return {
         label: `Band ${idx + 1} (TCR ppm)`,
         colorKey,
+        trackKeys: [
+          { key: `color:${colorKey}`, label: c.name, hex: c.hex },
+          { key: `tcr:${colorKey}`, label: `TCR ${c.name} (${c.tcr})`, hex: c.hex }
+        ],
         placeholder: 'e.g. 100 or 50',
         expectedText: `${c.tcr} ppm/°C`,
         check(raw) {
@@ -1090,20 +1209,23 @@
     // 1. 4-Band Resistor (5 boxes: B1, B2, B3 Mult, B4 Tol, Final R)
     function gen4BandResistor(diff = state.diff) {
       let d1, d2, multKey, tolKey;
+      const wDigit = (d) => [`digit:${d}`, `color:${DIGIT_KEYS[d]}`];
+      const wPair = (p) => [`digit:${p[0]}`, `color:${DIGIT_KEYS[p[0]]}`, `digit:${p[1]}`, `color:${DIGIT_KEYS[p[1]]}`];
+      const wMult = (k) => [`color:${k}`, `mult:${COLORS[k].exp}`];
+      const wRTol = (k) => [`color:${k}`, `rtol:${k}`];
       if (diff === 'easy') {
-        [d1, d2] = pick([[1, 0], [1, 5], [2, 2], [3, 3], [4, 7], [5, 6], [6, 8]]);
-        multKey = pick(['black', 'brown', 'red', 'orange', 'yellow']);
-        tolKey = pick(['gold', 'silver']);
+        [d1, d2] = pickWeighted([[1, 0], [1, 5], [2, 2], [3, 3], [4, 7], [5, 6], [6, 8]], wPair);
+        multKey = pickWeighted(['black', 'brown', 'red', 'orange', 'yellow'], wMult);
+        tolKey = pickWeighted(['gold', 'silver'], wRTol);
       } else if (diff === 'hard' || diff === 'expert') {
-        // Confusing color pairs + fractional (Gold/Silver) & Giga/Mega (Violet/Gray/White) multipliers
-        [d1, d2] = pick([[1, 2], [2, 3], [6, 7], [7, 8], [8, 9], [4, 9], [5, 6], [3, 4], [9, 8], [7, 6]]);
-        multKey = pick(['gold', 'silver', 'blue', 'violet', 'grey', 'white']);
-        tolKey = pick(['brown', 'red', 'green', 'blue', 'violet', 'gold', 'silver']);
+        [d1, d2] = pickWeighted([[1, 2], [2, 3], [6, 7], [7, 8], [8, 9], [4, 9], [5, 6], [3, 4], [9, 8], [7, 6]], wPair);
+        multKey = pickWeighted(['gold', 'silver', 'blue', 'violet', 'grey', 'white'], wMult);
+        tolKey = pickWeighted(['brown', 'red', 'green', 'blue', 'violet', 'gold', 'silver'], wRTol);
       } else {
-        d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        multKey = pick(['gold', 'black', 'brown', 'red', 'orange', 'yellow', 'green']);
-        tolKey = pick(['gold', 'gold', 'silver', 'brown', 'red']);
+        d1 = pickWeighted([1, 2, 3, 4, 5, 6, 7, 8, 9], wDigit);
+        d2 = pickWeighted([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], wDigit);
+        multKey = pickWeighted(['gold', 'black', 'brown', 'red', 'orange', 'yellow', 'green'], wMult);
+        tolKey = pickWeighted(['gold', 'silver', 'brown', 'red'], wRTol);
       }
       const bands = [DIGIT_KEYS[d1], DIGIT_KEYS[d2], multKey, tolKey];
       const base = d1 * 10 + d2;
@@ -1133,22 +1255,25 @@
     // 2. 5-Band Resistor (6 boxes: B1, B2, B3, B4 Mult, B5 Tol, Final R)
     function gen5BandResistor(diff = state.diff) {
       let d1, d2, d3, multKey, tolKey;
+      const wDigit = (d) => [`digit:${d}`, `color:${DIGIT_KEYS[d]}`];
+      const wMult = (k) => [`color:${k}`, `mult:${COLORS[k].exp}`];
+      const wRTol = (k) => [`color:${k}`, `rtol:${k}`];
       if (diff === 'easy') {
-        [d1, d2, d3] = pick([[1, 0, 0], [2, 2, 0], [3, 3, 0], [4, 7, 0], [6, 8, 0]]);
-        multKey = pick(['black', 'brown', 'red', 'orange']);
-        tolKey = pick(['brown', 'red']);
+        [d1, d2, d3] = pickWeighted([[1, 0, 0], [2, 2, 0], [3, 3, 0], [4, 7, 0], [6, 8, 0]], (p) => [`digit:${p[0]}`, `digit:${p[1]}`]);
+        multKey = pickWeighted(['black', 'brown', 'red', 'orange'], wMult);
+        tolKey = pickWeighted(['brown', 'red'], wRTol);
       } else if (diff === 'hard' || diff === 'expert') {
-        d1 = pick([1, 2, 3, 6, 7, 8, 9]);
-        d2 = pick([1, 2, 3, 6, 7, 8, 9]);
-        d3 = pick([1, 3, 4, 6, 7, 8, 9]);
-        multKey = pick(['silver', 'gold', 'green', 'blue', 'violet']);
-        tolKey = pick(['green', 'blue', 'violet', 'red']);
+        d1 = pickWeighted([1, 2, 3, 6, 7, 8, 9], wDigit);
+        d2 = pickWeighted([1, 2, 3, 6, 7, 8, 9], wDigit);
+        d3 = pickWeighted([1, 3, 4, 6, 7, 8, 9], wDigit);
+        multKey = pickWeighted(['silver', 'gold', 'green', 'blue', 'violet'], wMult);
+        tolKey = pickWeighted(['green', 'blue', 'violet', 'red'], wRTol);
       } else {
-        d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        d3 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        multKey = pick(['gold', 'black', 'brown', 'red', 'orange', 'yellow']);
-        tolKey = pick(['brown', 'brown', 'red', 'green', 'blue', 'violet']);
+        d1 = pickWeighted([1, 2, 3, 4, 5, 6, 7, 8, 9], wDigit);
+        d2 = pickWeighted([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], wDigit);
+        d3 = pickWeighted([0, 1, 2, 3, 4, 5, 6, 7, 8, 9], wDigit);
+        multKey = pickWeighted(['gold', 'black', 'brown', 'red', 'orange', 'yellow'], wMult);
+        tolKey = pickWeighted(['brown', 'red', 'green', 'blue', 'violet'], wRTol);
       }
       const bands = [DIGIT_KEYS[d1], DIGIT_KEYS[d2], DIGIT_KEYS[d3], multKey, tolKey];
       const base = d1 * 100 + d2 * 10 + d3;
@@ -1178,12 +1303,16 @@
 
     // 3. 6-Band Resistor (7 boxes: B1, B2, B3, B4 Mult, B5 Tol, B6 TCR, Final R)
     function gen6BandResistor(diff = state.diff) {
-      const d1 = pick(diff === 'easy' ? [1, 2, 4] : [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const d2 = pick(diff === 'easy' ? [0, 2, 7] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const d3 = pick(diff === 'easy' ? [0, 5] : [1, 2, 3, 5, 7, 8, 9]);
-      const multKey = pick(diff === 'hard' || diff === 'expert' ? ['silver', 'gold', 'yellow', 'green', 'blue'] : ['black', 'brown', 'red', 'orange']);
-      const tolKey = pick(diff === 'hard' || diff === 'expert' ? ['green', 'blue', 'violet'] : ['brown', 'red', 'green']);
-      const tcrKey = pick(diff === 'easy' ? ['brown', 'red', 'yellow'] : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet']);
+      const wDigit = (d) => [`digit:${d}`, `color:${DIGIT_KEYS[d]}`];
+      const wMult = (k) => [`color:${k}`, `mult:${COLORS[k].exp}`];
+      const wRTol = (k) => [`color:${k}`, `rtol:${k}`];
+      const wTcr = (k) => [`color:${k}`, `tcr:${k}`];
+      const d1 = pickWeighted(diff === 'easy' ? [1, 2, 4] : [1, 2, 3, 4, 5, 6, 7, 8, 9], wDigit);
+      const d2 = pickWeighted(diff === 'easy' ? [0, 2, 7] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9], wDigit);
+      const d3 = pickWeighted(diff === 'easy' ? [0, 5] : [1, 2, 3, 5, 7, 8, 9], wDigit);
+      const multKey = pickWeighted(diff === 'hard' || diff === 'expert' ? ['silver', 'gold', 'yellow', 'green', 'blue'] : ['black', 'brown', 'red', 'orange'], wMult);
+      const tolKey = pickWeighted(diff === 'hard' || diff === 'expert' ? ['green', 'blue', 'violet'] : ['brown', 'red', 'green'], wRTol);
+      const tcrKey = pickWeighted(diff === 'easy' ? ['brown', 'red', 'yellow'] : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet'], wTcr);
       const bands = [DIGIT_KEYS[d1], DIGIT_KEYS[d2], DIGIT_KEYS[d3], multKey, tolKey, tcrKey];
       const base = d1 * 100 + d2 * 10 + d3;
       const ohms = base * COLORS[multKey].mult;
@@ -1240,9 +1369,9 @@
         };
       }
       if (mode === '3d') {
-        const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-        const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-        const exp = pick([0, 1, 2, 3, 4, 5]);
+        const d1 = pickWeighted([1, 2, 3, 4, 5, 6, 7, 8, 9], (d) => `digit:${d}`);
+        const d2 = pickWeighted([0, 1, 2, 3, 4, 5, 6, 7, 8], (d) => `digit:${d}`);
+        const exp = pickWeighted([0, 1, 2, 3, 4, 5], (e) => `mult:${e}`);
         const code = `${d1}${d2}${exp}`;
         const base = d1 * 10 + d2;
         const mult = Math.pow(10, exp);
@@ -1259,6 +1388,7 @@
           fields: [
             {
               label: '1st Digit', placeholder: '0–9', expectedText: `${d1}`,
+              trackKeys: [{ key: `digit:${d1}`, label: `Digit ${d1}` }],
               check(raw) {
                 const ok = parsePlainNum(raw) === d1;
                 return { ok, explain: ok ? `✓ 1st digit = ${d1}` : `✗ 1st digit of "${code}" is ${d1}` };
@@ -1266,6 +1396,7 @@
             },
             {
               label: '2nd Digit', placeholder: '0–9', expectedText: `${d2}`,
+              trackKeys: [{ key: `digit:${d2}`, label: `Digit ${d2}` }],
               check(raw) {
                 const ok = parsePlainNum(raw) === d2;
                 return { ok, explain: ok ? `✓ 2nd digit = ${d2}` : `✗ 2nd digit of "${code}" is ${d2}` };
@@ -1273,6 +1404,7 @@
             },
             {
               label: '3rd Digit (Mult)', prefix: '10^', placeholder: '0–5', expectedText: `${exp}`,
+              trackKeys: [{ key: `mult:${exp}`, label: `10^${exp}` }],
               check(raw) {
                 const ok = parseExponent(raw) === exp;
                 return { ok, explain: ok ? `✓ 10^${exp} = ×${cleanNum(mult)}` : `✗ 3rd digit is ${exp} → 10^${exp} (×${cleanNum(mult)})` };
@@ -1385,17 +1517,21 @@
 
     // 5. 3-Band & 4-Band Color-Coded Capacitor (Exact EngineeringA2Z Capacitor Table!)
     function genColorBandCap(diff = state.diff) {
+      const wDigit = (d) => [`digit:${d}`, `color:${DIGIT_KEYS[d]}`];
+      const wMult = (k) => [`color:${k}`, `mult:${COLORS[k].exp}`];
+      const wCTol = (k) => [`color:${k}`, `ctol:${k}`];
       const is4 = diff === 'easy' ? false : (diff === 'hard' || diff === 'expert' ? true : Math.random() < 0.65);
-      const d1 = pick(diff === 'easy' ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const d2 = pick(diff === 'easy' ? [0, 2, 7] : [0, 1, 2, 3, 4, 5, 6, 7, 8]);
-      const multKey = pick(
+      const d1 = pickWeighted(diff === 'easy' ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6, 7, 8, 9], wDigit);
+      const d2 = pickWeighted(diff === 'easy' ? [0, 2, 7] : [0, 1, 2, 3, 4, 5, 6, 7, 8], wDigit);
+      const multKey = pickWeighted(
         diff === 'easy'
           ? ['black', 'brown', 'red', 'orange']
           : diff === 'hard' || diff === 'expert'
             ? ['gold', 'silver', 'yellow', 'green', 'blue']
-            : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'gold', 'silver']
+            : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'gold', 'silver'],
+        wMult
       );
-      const tolKey = pick(diff === 'hard' || diff === 'expert' ? ['brown', 'red', 'green', 'silver'] : ['brown', 'red', 'green', 'gold', 'silver']);
+      const tolKey = pickWeighted(diff === 'hard' || diff === 'expert' ? ['brown', 'red', 'green', 'silver'] : ['brown', 'red', 'green', 'gold', 'silver'], wCTol);
       const bands = is4 ? [DIGIT_KEYS[d1], DIGIT_KEYS[d2], multKey, tolKey] : [DIGIT_KEYS[d1], DIGIT_KEYS[d2], multKey];
       const base = d1 * 10 + d2;
       const pf = base * COLORS[multKey].mult;
@@ -1425,9 +1561,9 @@
 
     // 6. Ceramic / Film 3-Digit Capacitor (Per-Digit: D1, D2, Mult pF, Final Cap)
     function genCeramic3Digit(diff = state.diff) {
-      const d1 = pick(diff === 'easy' ? [1, 2, 4] : [1, 2, 3, 4, 5, 6, 7, 8]);
-      const d2 = pick(diff === 'easy' ? [0, 2, 7] : [0, 2, 3, 5, 6, 7, 8]);
-      const exp = pick(diff === 'easy' ? [1, 2, 3, 4] : diff === 'hard' || diff === 'expert' ? [0, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6]);
+      const d1 = pickWeighted(diff === 'easy' ? [1, 2, 4] : [1, 2, 3, 4, 5, 6, 7, 8], (d) => `digit:${d}`);
+      const d2 = pickWeighted(diff === 'easy' ? [0, 2, 7] : [0, 2, 3, 5, 6, 7, 8], (d) => `digit:${d}`);
+      const exp = pickWeighted(diff === 'easy' ? [1, 2, 3, 4] : diff === 'hard' || diff === 'expert' ? [0, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6], (e) => `mult:${e}`);
       const code = `${d1}${d2}${exp}`;
       const base = d1 * 10 + d2;
       const mult = Math.pow(10, exp);
@@ -1445,14 +1581,17 @@
         fields: [
           {
             label: '1st Digit', placeholder: '0–9', expectedText: `${d1}`,
+            trackKeys: [{ key: `digit:${d1}`, label: `Digit ${d1}` }],
             check(raw) { const ok = parsePlainNum(raw) === d1; return { ok, explain: ok ? `✓ 1st digit = ${d1}` : `✗ 1st digit of "${code}" is ${d1}` }; }
           },
           {
             label: '2nd Digit', placeholder: '0–9', expectedText: `${d2}`,
+            trackKeys: [{ key: `digit:${d2}`, label: `Digit ${d2}` }],
             check(raw) { const ok = parsePlainNum(raw) === d2; return { ok, explain: ok ? `✓ 2nd digit = ${d2}` : `✗ 2nd digit of "${code}" is ${d2}` }; }
           },
           {
             label: '3rd Digit (Mult pF)', prefix: '10^', placeholder: '0–6', expectedText: `${exp}`,
+            trackKeys: [{ key: `mult:${exp}`, label: `10^${exp}` }],
             check(raw) { const ok = parseExponent(raw) === exp; return { ok, explain: ok ? `✓ 10^${exp} pF = ×${cleanNum(mult)} pF` : `✗ 3rd digit is ${exp} → 10^${exp} pF` }; }
           },
           makeFinalCapField(pf, base, `×10^${exp}`)
@@ -1469,7 +1608,7 @@
         : diff === 'hard' || diff === 'expert'
           ? VOLT_CODES.filter((x) => x.tier === 'hard')
           : VOLT_CODES.filter((x) => x.tier !== 'hard');
-      const item = pick(vPool);
+      const item = pickWeighted(vPool, (x) => `vlet:${x.letCh}`);
       const capCode = pick(['102', '103', '104', '223', '473', '474']);
       const prefixChar = item.code[0];
 
@@ -1484,6 +1623,7 @@
         fields: [
           {
             label: `Prefix "${prefixChar}" Mult`, prefix: '10^', placeholder: '0–3', expectedText: `${prefixChar}`,
+            trackKeys: [{ key: `mult:${prefixChar}`, label: `10^${prefixChar}` }],
             check(raw) {
               const expVal = parseInt(prefixChar, 10);
               const ok = parseExponent(raw) === expVal;
@@ -1492,6 +1632,7 @@
           },
           {
             label: `Letter "${item.letCh}" Base`, placeholder: 'e.g. 2.5, 5, 6.3', expectedText: `${item.letVal}`,
+            trackKeys: [{ key: `vlet:${item.letCh}`, label: `V-Letter ${item.letCh}` }],
             check(raw) {
               const ok = approxEq(parsePlainNum(raw), item.letVal);
               return { ok, explain: ok ? `✓ Letter "${item.letCh}" = ${item.letVal}` : `✗ In Matsusada table, "${item.letCh}" = ${item.letVal}` };
@@ -1581,7 +1722,7 @@
     function genIndicatorQuestion(ind, diff) {
       const effDiff = diff === 'any' ? pick(['easy', 'normal', 'hard', 'expert']) : diff;
       if (ind === 'digit') {
-        const key = pick(effDiff === 'easy' ? ['black', 'brown', 'red', 'orange', 'yellow', 'green'] : DIGIT_KEYS);
+        const key = pickWeighted(effDiff === 'easy' ? ['black', 'brown', 'red', 'orange', 'yellow', 'green'] : DIGIT_KEYS, (k) => [`color:${k}`, `digit:${COLORS[k].digit}`]);
         const bands = [key, pick(DIGIT_KEYS), pick(['brown', 'red', 'orange']), 'gold'];
         return {
           deck: 'ind-digit',
@@ -1602,7 +1743,7 @@
           : effDiff === 'hard' || effDiff === 'expert'
             ? ['gold', 'silver', 'green', 'blue', 'violet', 'grey', 'white']
             : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white', 'gold', 'silver'];
-        const key = pick(pool);
+        const key = pickWeighted(pool, (k) => [`color:${k}`, `mult:${COLORS[k].exp}`]);
         const bands = ['yellow', 'violet', key, 'gold'];
         return {
           deck: 'ind-mult',
@@ -1621,7 +1762,7 @@
         const pool = effDiff === 'easy'
           ? ['brown', 'red', 'gold', 'silver']
           : ['brown', 'red', 'green', 'blue', 'violet', 'gold', 'silver'];
-        const key = pick(pool);
+        const key = pickWeighted(pool, (k) => [`color:${k}`, `rtol:${k}`]);
         const bands = ['yellow', 'violet', 'red', key];
         return {
           deck: 'ind-rtol',
@@ -1638,7 +1779,7 @@
       }
       if (ind === 'ctol') {
         const pool = ['brown', 'red', 'green', 'gold', 'silver'];
-        const key = pick(pool);
+        const key = pickWeighted(pool, (k) => [`color:${k}`, `ctol:${k}`]);
         const bands = ['yellow', 'violet', 'red', key];
         return {
           deck: 'ind-ctol',
@@ -1657,7 +1798,7 @@
         const pool = effDiff === 'easy'
           ? ['brown', 'red', 'orange', 'yellow']
           : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet'];
-        const key = pick(pool);
+        const key = pickWeighted(pool, (k) => [`color:${k}`, `tcr:${k}`]);
         const bands = ['yellow', 'violet', 'black', 'brown', 'brown', key];
         return {
           deck: 'ind-tcr',
@@ -1678,7 +1819,7 @@
           : effDiff === 'hard' || effDiff === 'expert'
             ? VOLT_CODES.filter((x) => x.tier === 'hard')
             : VOLT_CODES;
-        const item = pick(pool);
+        const item = pickWeighted(pool, (x) => `vlet:${x.letCh}`);
         return {
           deck: 'ind-vlet',
           badge: 'INDICATOR DRILL: VOLTAGE LETTER',
@@ -1690,6 +1831,7 @@
           fields: [
             {
               label: `Letter "${item.letCh}" Base Value`,
+              trackKeys: [{ key: `vlet:${item.letCh}`, label: `V-Letter ${item.letCh}` }],
               placeholder: 'e.g. 1.6, 2.5, 5, 6.3',
               expectedText: `${item.letVal}`,
               check(raw) {
@@ -1703,7 +1845,7 @@
         };
       }
       // ind === 'pol'
-      const isTantalum = Math.random() < 0.5;
+      const isTantalum = pickWeighted([true, false], (b) => (b ? 'pol:tantalum' : 'pol:electrolytic'));
       const uf = pick([10, 22, 47, 100]);
       const volt = pick([16, 25, 50]);
       return {
@@ -1717,6 +1859,7 @@
         fields: [
           {
             label: 'Striped Side Polarity (+ or -)',
+            trackKeys: [{ key: isTantalum ? 'pol:tantalum' : 'pol:electrolytic', label: isTantalum ? 'Tantalum (+)' : 'Al Elec (−)' }],
             placeholder: '+ or -',
             expectedText: isTantalum ? '+ (Positive)' : '− (Negative)',
             check(raw) {
@@ -1755,6 +1898,7 @@
       diff: 'normal',
       indicator: 'off',
       pace: 'endless',
+      adaptive: true,
       showBandLabels: true,
       running: false,
       itemDone: false,
@@ -1772,6 +1916,7 @@
       autoNextId: null,
       currentQ: null,
       fieldStates: [],
+      fieldFocusStart: [],
       catStats: {},
       missed: [],
       redrillQueue: null
@@ -1893,6 +2038,16 @@
       state.boxTotal += 1;
       if (res.ok) state.boxCorrect += 1;
 
+      // Measure exact response time for this box & update adaptive memory!
+      const dtMs = state.fieldFocusStart[idx] ? (Date.now() - state.fieldFocusStart[idx]) : 1800;
+      const baseMs = Math.max(600, adaptiveMem.globalAvgMs || 2200);
+      let speedTag = '';
+      if (!isReveal && f.trackKeys && f.trackKeys.length > 0) {
+        recordBoxTiming(f.trackKeys, dtMs, res.ok);
+        const secStr = (Math.min(15000, dtMs) / 1000).toFixed(1) + 's';
+        speedTag = dtMs > baseMs * 1.25 && adaptiveMem.globalN >= 4 ? ` · ${secStr} (boosted)` : ` · ${secStr}`;
+      }
+
       inp.readOnly = true;
       card.classList.remove('is-active');
       if (res.ok) {
@@ -1904,7 +2059,7 @@
         card.classList.add('is-wrong');
         expEl.style.color = 'var(--error)';
       }
-      expEl.textContent = res.explain;
+      expEl.textContent = res.explain + speedTag;
       updateHUD();
 
       // Check if ALL boxes are now checked!
@@ -1983,6 +2138,7 @@
       const q = generateNextQuestion();
       state.currentQ = q;
       state.fieldStates = q.fields.map(() => null);
+      state.fieldFocusStart = q.fields.map(() => 0);
 
       const badge = document.getElementById('q-type-badge');
       badge.textContent = q.badge;
@@ -2031,7 +2187,10 @@
       inputs.forEach((inp, idx) => {
         inp.addEventListener('focus', () => {
           document.querySelectorAll('.band-card').forEach((c) => c.classList.remove('is-active'));
-          if (state.fieldStates[idx] === null) document.getElementById(`card-${idx}`).classList.add('is-active');
+          if (state.fieldStates[idx] === null) {
+            document.getElementById(`card-${idx}`).classList.add('is-active');
+            if (!state.fieldFocusStart[idx]) state.fieldFocusStart[idx] = Date.now();
+          }
         });
         inp.addEventListener('keydown', (e) => {
           if (e.key === 'Enter') {
@@ -2218,6 +2377,18 @@
       btn.classList.toggle('active', !isHidden);
     };
 
+    document.getElementById('btn-adaptive').addEventListener('click', (e) => {
+      state.adaptive = !state.adaptive;
+      e.currentTarget.textContent = `Adaptive: ${state.adaptive ? 'ON' : 'OFF'}`;
+      e.currentTarget.classList.toggle('active', state.adaptive);
+      renderAdaptiveBar();
+    });
+    document.getElementById('btn-clear-mem').addEventListener('click', () => {
+      adaptiveMem = { globalAvgMs: 2200, globalN: 0, keys: {} };
+      saveAdaptiveMem();
+      renderAdaptiveBar();
+    });
+
     document.getElementById('btn-labels').addEventListener('click', toggleLabels);
     document.getElementById('btn-cheat').addEventListener('click', toggleCheat);
     document.getElementById('btn-cheat-close').addEventListener('click', toggleCheat);
@@ -2260,6 +2431,7 @@
     });
 
     // Launch immediately!
+    renderAdaptiveBar();
     startSession();
   </script>
 </body>
