@@ -244,6 +244,7 @@
           <div class="space-y-1">
             <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Difficulty</div>
             <div class="flex flex-wrap gap-1.5" id="diff-group">
+              <button class="pill-btn" data-diff="any">Any</button>
               <button class="pill-btn" data-diff="easy">Easy</button>
               <button class="pill-btn active" data-diff="normal">Normal</button>
               <button class="pill-btn" data-diff="hard">Hard</button>
@@ -263,6 +264,21 @@
               </label>
             </div>
           </div>
+        </div>
+      </div>
+
+      <!-- Single-Indicator Focused Practice Row -->
+      <div class="pt-2.5 border-t border-[var(--border)] space-y-1.5">
+        <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Single-Indicator Practice Mode (1-Box Rapid Drill)</div>
+        <div class="flex flex-wrap gap-1.5" id="ind-group">
+          <button class="pill-btn active" data-ind="off">Full Component</button>
+          <button class="pill-btn" data-ind="digit">Digit (0&ndash;9)</button>
+          <button class="pill-btn" data-ind="mult">Multiplier (10^n)</button>
+          <button class="pill-btn" data-ind="rtol">Resistor Tol (%)</button>
+          <button class="pill-btn" data-ind="ctol">Cap Tol (%)</button>
+          <button class="pill-btn" data-ind="tcr">TCR (ppm/&deg;C)</button>
+          <button class="pill-btn" data-ind="vlet">Voltage Letter</button>
+          <button class="pill-btn" data-ind="pol">Polarity (+/&minus;)</button>
         </div>
       </div>
     </header>
@@ -763,7 +779,7 @@
     }
 
     // ==================== REALISTIC PHYSICAL SVG RENDERERS ====================
-    function renderResistorSVG(bandKeys, bandCount) {
+    function renderResistorSVG(bandKeys, bandCount, focusIdx = -1) {
       const isPrecision = bandCount >= 5;
       const bodyGradId = `resBody${bandCount}`;
       const bodyTop = isPrecision ? '#7ec4e8' : '#f1dab1';
@@ -782,16 +798,22 @@
         const c = COLORS[k];
         const x = xs[idx];
         const stroke = k === 'white' ? 'stroke="#94a3b8" stroke-width="0.8"' : '';
+        const dim = (focusIdx >= 0 && idx !== focusIdx) ? 'opacity="0.32"' : '';
         return `
-          <rect x="${x}" y="46" width="${bw}" height="78" fill="${c.hex}" ${stroke} />
-          <rect x="${x}" y="46" width="${bw}" height="22" fill="#ffffff" opacity="0.24" />
-          <rect x="${x}" y="102" width="${bw}" height="22" fill="#000000" opacity="0.18" />
+          <g ${dim}>
+            <rect x="${x}" y="46" width="${bw}" height="78" fill="${c.hex}" ${stroke} />
+            <rect x="${x}" y="46" width="${bw}" height="22" fill="#ffffff" opacity="0.24" />
+            <rect x="${x}" y="102" width="${bw}" height="22" fill="#000000" opacity="0.18" />
+          </g>
         `;
       }).join('');
 
       const bandNums = bandKeys.map((_, idx) => {
         const cx = xs[idx] + bw / 2;
-        return `<text x="${cx}" y="36" text-anchor="middle" fill="var(--muted-foreground)" font-size="10" font-weight="700" font-family="Verdana, sans-serif">B${idx + 1}</text>`;
+        if (focusIdx >= 0 && idx === focusIdx) {
+          return `<text x="${cx}" y="34" text-anchor="middle" fill="var(--primary)" font-size="11.5" font-weight="700" font-family="Verdana, sans-serif">&#9660; B${idx + 1}</text>`;
+        }
+        return `<text x="${cx}" y="36" text-anchor="middle" fill="var(--muted-foreground)" font-size="10" font-weight="700" font-family="Verdana, sans-serif" ${focusIdx >= 0 ? 'opacity="0.45"' : ''}>B${idx + 1}</text>`;
       }).join('');
 
       const bodyPath = `M 148 48
@@ -872,7 +894,7 @@
         </svg>`;
     }
 
-    function renderColorCapSVG(bandKeys) {
+    function renderColorCapSVG(bandKeys, focusIdx = -1) {
       const is4 = bandKeys.length === 4;
       const bodyPath = `M 122 50
                         C 122 24, 146 16, 180 16
@@ -883,7 +905,10 @@
                         C 134 132, 122 126, 122 112 Z`;
       const ys = is4 ? [16, 46, 74, 102] : [16, 54, 92];
       const hs = is4 ? [30, 28, 28, 32] : [38, 38, 42];
-      const stripes = bandKeys.map((k, i) => `<rect x="120" y="${ys[i]}" width="120" height="${hs[i]}" fill="${COLORS[k].hex}" />`).join('');
+      const stripes = bandKeys.map((k, i) => {
+        const op = (focusIdx >= 0 && i !== focusIdx) ? 'opacity="0.32"' : '';
+        return `<rect x="120" y="${ys[i]}" width="120" height="${hs[i]}" fill="${COLORS[k].hex}" ${op} />`;
+      }).join('');
       const labels = is4
         ? [
             { y: 36, t: 'B1: 1st digit' },
@@ -1201,31 +1226,17 @@
         const ec = pick(EIA96_CASES);
         return {
           deck: 'smd',
-          badge: 'SMD EIA-96 (1% PRECISION)',
+          badge: 'SMD PRECISION (EIA-96 1%)',
           badgeCls: 'badge-res',
           cat: 'SMD Chip R (R/L)',
-          promptText: 'EngA2Z EIA-96: enter 3-digit base for code, letter exponent (10^n), and final resistance',
+          promptText: 'SMD Precision Resistor: enter the final resistance directly!',
           svg: renderSMDResistorSVG(ec.code, 'EIA-96 1% Precision SMD Code'),
           bandKeys: null,
           fields: [
-            {
-              label: `Code "${ec.dCode}" Base`, placeholder: 'e.g. 100, 499', expectedText: `${ec.base}`,
-              check(raw) {
-                const ok = approxEq(parsePlainNum(raw), ec.base);
-                return { ok, explain: ok ? `✓ EIA-96 "${ec.dCode}" = ${ec.base}` : `✗ EIA-96 "${ec.dCode}" maps to ${ec.base}` };
-              }
-            },
-            {
-              label: `Letter "${ec.lCh}" Mult`, prefix: '10^', placeholder: '-2 to 3', expectedText: `${ec.exp}`,
-              check(raw) {
-                const ok = parseExponent(raw) === ec.exp;
-                return { ok, explain: ok ? `✓ "${ec.lCh}" = 10^${ec.exp}` : `✗ EIA-96 "${ec.lCh}" = 10^${ec.exp}` };
-              }
-            },
             makeFinalOhmsField(ec.ohms, ec.base, `×10^${ec.exp}`)
           ],
           answerSummary: fmtOhmsStr(ec.ohms),
-          summaryRule: `EIA-96 ${ec.code} → ${ec.base} × 10^${ec.exp} Ω = ${fmtOhmsStr(ec.ohms)}.`
+          summaryRule: `EIA-96 ${ec.code} → "${ec.dCode}" (${ec.base}) × "${ec.lCh}" (10^${ec.exp}) = ${fmtOhmsStr(ec.ohms)}.`
         };
       }
       if (mode === '3d') {
@@ -1274,40 +1285,23 @@
         };
       }
       if (mode === '4d') {
-        const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8]);
-        const d2 = pick([0, 2, 3, 4, 7, 8]);
-        const d3 = pick([0, 2, 5]);
-        const exp = pick([0, 1, 2, 3]);
+        const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        const d3 = pick([0, 2, 5, 9]);
+        const exp = pick([0, 1, 2, 3, 4]);
         const code = `${d1}${d2}${d3}${exp}`;
         const base = d1 * 100 + d2 * 10 + d3;
         const mult = Math.pow(10, exp);
         const ohms = base * mult;
-        const multLbl = `×10^${exp} (${cleanNum(mult)})`;
         return {
           deck: 'smd',
           badge: 'SMD PRECISION RESISTOR (4-DIGIT)',
           badgeCls: 'badge-res',
           cat: 'SMD Chip R (R/L)',
-          promptText: 'Enter all 3 digits, the 4th-digit multiplier, and final resistance',
-          svg: renderSMDResistorSVG(code, 'Matsusada / EngA2Z 4-Digit SMD Code'),
+          promptText: 'SMD Precision Resistor: enter the final resistance directly (e.g. 47k or 47000)',
+          svg: renderSMDResistorSVG(code, 'Matsusada / EngA2Z 4-Digit Precision SMD'),
           bandKeys: null,
           fields: [
-            {
-              label: '1st Digit', placeholder: '0–9', expectedText: `${d1}`,
-              check(raw) { const ok = parsePlainNum(raw) === d1; return { ok, explain: ok ? `✓ 1st digit = ${d1}` : `✗ 1st digit is ${d1}` }; }
-            },
-            {
-              label: '2nd Digit', placeholder: '0–9', expectedText: `${d2}`,
-              check(raw) { const ok = parsePlainNum(raw) === d2; return { ok, explain: ok ? `✓ 2nd digit = ${d2}` : `✗ 2nd digit is ${d2}` }; }
-            },
-            {
-              label: '3rd Digit', placeholder: '0–9', expectedText: `${d3}`,
-              check(raw) { const ok = parsePlainNum(raw) === d3; return { ok, explain: ok ? `✓ 3rd digit = ${d3}` : `✗ 3rd digit is ${d3}` }; }
-            },
-            {
-              label: '4th Digit (Mult)', prefix: '10^', placeholder: '0–3', expectedText: `${exp}`,
-              check(raw) { const ok = parseExponent(raw) === exp; return { ok, explain: ok ? `✓ 10^${exp} = ×${cleanNum(mult)}` : `✗ 4th digit is ${exp} → 10^${exp} (×${cleanNum(mult)})` }; }
-            },
             makeFinalOhmsField(ohms, base, `×10^${exp}`)
           ],
           answerSummary: fmtOhmsStr(ohms),
@@ -1583,6 +1577,167 @@
       };
     }
 
+    // ==================== SINGLE-INDICATOR PRACTICE GENERATORS ====================
+    function genIndicatorQuestion(ind, diff) {
+      const effDiff = diff === 'any' ? pick(['easy', 'normal', 'hard', 'expert']) : diff;
+      if (ind === 'digit') {
+        const key = pick(effDiff === 'easy' ? ['black', 'brown', 'red', 'orange', 'yellow', 'green'] : DIGIT_KEYS);
+        const bands = [key, pick(DIGIT_KEYS), pick(['brown', 'red', 'orange']), 'gold'];
+        return {
+          deck: 'ind-digit',
+          badge: 'INDICATOR DRILL: DIGIT BAND',
+          badgeCls: 'badge-res',
+          cat: 'Indicator: Digit (0–9)',
+          promptText: 'Read ONLY the highlighted Band 1 digit (0–9) and press Enter!',
+          svg: renderResistorSVG(bands, 4, 0),
+          bandKeys: null,
+          fields: [makeDigitBandField(0, key)],
+          answerSummary: `${COLORS[key].name} = ${COLORS[key].digit}`,
+          summaryRule: `${COLORS[key].name} represents digit ${COLORS[key].digit}.`
+        };
+      }
+      if (ind === 'mult') {
+        const pool = effDiff === 'easy'
+          ? ['black', 'brown', 'red', 'orange', 'yellow']
+          : effDiff === 'hard' || effDiff === 'expert'
+            ? ['gold', 'silver', 'green', 'blue', 'violet', 'grey', 'white']
+            : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white', 'gold', 'silver'];
+        const key = pick(pool);
+        const bands = ['yellow', 'violet', key, 'gold'];
+        return {
+          deck: 'ind-mult',
+          badge: 'INDICATOR DRILL: MULTIPLIER',
+          badgeCls: 'badge-res',
+          cat: 'Indicator: Multiplier (10^n)',
+          promptText: 'Read ONLY the highlighted Band 3 multiplier exponent (10^___) and press Enter!',
+          svg: renderResistorSVG(bands, 4, 2),
+          bandKeys: null,
+          fields: [makeMultBandField(2, key, 'Ω')],
+          answerSummary: `${COLORS[key].name} = 10^${COLORS[key].exp}`,
+          summaryRule: `${COLORS[key].name} multiplier = 10^${COLORS[key].exp} (${COLORS[key].multLbl}).`
+        };
+      }
+      if (ind === 'rtol') {
+        const pool = effDiff === 'easy'
+          ? ['brown', 'red', 'gold', 'silver']
+          : ['brown', 'red', 'green', 'blue', 'violet', 'gold', 'silver'];
+        const key = pick(pool);
+        const bands = ['yellow', 'violet', 'red', key];
+        return {
+          deck: 'ind-rtol',
+          badge: 'INDICATOR DRILL: RESISTOR TOLERANCE',
+          badgeCls: 'badge-res',
+          cat: 'Indicator: Resistor Tol (%)',
+          promptText: 'Read ONLY the highlighted Band 4 resistor tolerance (±%) and press Enter!',
+          svg: renderResistorSVG(bands, 4, 3),
+          bandKeys: null,
+          fields: [makeTolBandField(3, key, false)],
+          answerSummary: `${COLORS[key].name} = ±${COLORS[key].tol}%`,
+          summaryRule: `Resistor tolerance: ${COLORS[key].name} = ±${COLORS[key].tol}%.`
+        };
+      }
+      if (ind === 'ctol') {
+        const pool = ['brown', 'red', 'green', 'gold', 'silver'];
+        const key = pick(pool);
+        const bands = ['yellow', 'violet', 'red', key];
+        return {
+          deck: 'ind-ctol',
+          badge: 'INDICATOR DRILL: CAPACITOR TOLERANCE',
+          badgeCls: 'badge-cap',
+          cat: 'Indicator: Cap Tol (%)',
+          promptText: 'Read ONLY the highlighted Band 4 EngA2Z capacitor tolerance (±%) and press Enter!',
+          svg: renderColorCapSVG(bands, 3),
+          bandKeys: null,
+          fields: [makeTolBandField(3, key, true)],
+          answerSummary: `${COLORS[key].name} = ±${COLORS[key].capTol}%`,
+          summaryRule: `EngA2Z capacitor tolerance: ${COLORS[key].name} = ±${COLORS[key].capTol}%.`
+        };
+      }
+      if (ind === 'tcr') {
+        const pool = effDiff === 'easy'
+          ? ['brown', 'red', 'orange', 'yellow']
+          : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet'];
+        const key = pick(pool);
+        const bands = ['yellow', 'violet', 'black', 'brown', 'brown', key];
+        return {
+          deck: 'ind-tcr',
+          badge: 'INDICATOR DRILL: 6-BAND TCR (PPM/°C)',
+          badgeCls: 'badge-res',
+          cat: 'Indicator: TCR (ppm/°C)',
+          promptText: 'Read ONLY the highlighted Band 6 temperature coefficient (ppm/°C) and press Enter!',
+          svg: renderResistorSVG(bands, 6, 5),
+          bandKeys: null,
+          fields: [makeTcrBandField(5, key)],
+          answerSummary: `${COLORS[key].name} = ${COLORS[key].tcr} ppm/°C`,
+          summaryRule: `6-band TCR: ${COLORS[key].name} = ${COLORS[key].tcr} ppm/°C.`
+        };
+      }
+      if (ind === 'vlet') {
+        const pool = effDiff === 'easy'
+          ? VOLT_CODES.filter((x) => x.tier === 'easy')
+          : effDiff === 'hard' || effDiff === 'expert'
+            ? VOLT_CODES.filter((x) => x.tier === 'hard')
+            : VOLT_CODES;
+        const item = pick(pool);
+        return {
+          deck: 'ind-vlet',
+          badge: 'INDICATOR DRILL: VOLTAGE LETTER',
+          badgeCls: 'badge-cap',
+          cat: 'Indicator: Voltage Letter',
+          promptText: `Matsusada Voltage Table: enter the base number for letter "${item.letCh}" only!`,
+          svg: renderFilmCapVoltageSVG(item.code, '104'),
+          bandKeys: null,
+          fields: [
+            {
+              label: `Letter "${item.letCh}" Base Value`,
+              placeholder: 'e.g. 1.6, 2.5, 5, 6.3',
+              expectedText: `${item.letVal}`,
+              check(raw) {
+                const ok = approxEq(parsePlainNum(raw), item.letVal);
+                return { ok, explain: ok ? `✓ Letter "${item.letCh}" = ${item.letVal} (so ${item.code} = ${item.v}V)` : `✗ Letter "${item.letCh}" = ${item.letVal} (code ${item.code} = ${item.v}V)` };
+              }
+            }
+          ],
+          answerSummary: `${item.letCh} = ${item.letVal}`,
+          summaryRule: `Matsusada voltage letter "${item.letCh}" = ${item.letVal} (prefix ${item.code[0]} → ${item.v}V).`
+        };
+      }
+      // ind === 'pol'
+      const isTantalum = Math.random() < 0.5;
+      const uf = pick([10, 22, 47, 100]);
+      const volt = pick([16, 25, 50]);
+      return {
+        deck: 'ind-pol',
+        badge: 'INDICATOR DRILL: POLARITY',
+        badgeCls: 'badge-cap',
+        cat: 'Indicator: Polarity (+/−)',
+        promptText: 'Enter ONLY the polarity of the striped side (+ or −) and press Enter!',
+        svg: isTantalum ? renderTantalumCapSVG(`${uf} µF`, `${volt}V`) : renderElectrolyticCapSVG(`${uf} µF`, `${volt}V`),
+        bandKeys: null,
+        fields: [
+          {
+            label: 'Striped Side Polarity (+ or -)',
+            placeholder: '+ or -',
+            expectedText: isTantalum ? '+ (Positive)' : '− (Negative)',
+            check(raw) {
+              const s = String(raw || '').trim().toLowerCase();
+              const ok = isTantalum
+                ? ['+', 'pos', 'positive', 'plus', 'anode'].includes(s)
+                : ['-', '−', 'neg', 'negative', 'minus', 'cathode'].includes(s);
+              return {
+                ok,
+                explain: isTantalum
+                  ? (ok ? '✓ Tantalum white band = POSITIVE (+)' : '✗ Tantalum white band = POSITIVE (+)!')
+                  : (ok ? '✓ Aluminum electrolytic silver stripe = NEGATIVE (−)' : '✗ Aluminum electrolytic silver stripe = NEGATIVE (−)!')
+              };
+            }
+          }
+        ],
+        answerSummary: isTantalum ? 'Tantalum = +' : 'Al Electrolytic = −',
+        summaryRule: isTantalum ? 'Tantalum white band + longer lead = POSITIVE (+).' : 'Aluminum electrolytic stripe + shorter lead = NEGATIVE (−).'
+      };
+    }
+
     const GENERATORS = [
       gen4BandResistor,
       gen5BandResistor,
@@ -1598,6 +1753,7 @@
     const state = {
       deck: 'mixed',
       diff: 'normal',
+      indicator: 'off',
       pace: 'endless',
       showBandLabels: true,
       running: false,
@@ -1625,6 +1781,14 @@
       if (state.redrillQueue && state.redrillQueue.length > 0) {
         return state.redrillQueue.shift();
       }
+      if (state.indicator !== 'off') {
+        for (let tries = 0; tries < 25; tries++) {
+          const q = genIndicatorQuestion(state.indicator, state.diff);
+          if (state.currentQ && q.answerSummary === state.currentQ.answerSummary) continue;
+          return q;
+        }
+        return genIndicatorQuestion(state.indicator, state.diff);
+      }
       const mapByDeck = {
         r4: [gen4BandResistor],
         r5: [gen5BandResistor],
@@ -1636,19 +1800,22 @@
         pol: [genPolarityCap],
         mixed: GENERATORS
       };
+      const effDiff = () => (state.diff === 'any' ? pick(['easy', 'normal', 'hard', 'expert']) : state.diff);
       const mixedByDiff = {
         easy:   [gen4BandResistor, gen4BandResistor, genSMDResistor, genCeramic3Digit, genVoltageCode, genPolarityCap],
         normal: GENERATORS,
         hard:   [gen5BandResistor, gen6BandResistor, genSMDResistor, genColorBandCap, genVoltageCode, genPolarityCap, gen4BandResistor],
         expert: [gen5BandResistor, gen6BandResistor, genSMDResistor, genColorBandCap, genVoltageCode, genPolarityCap]
       };
-      const pool = state.deck === 'mixed' ? (mixedByDiff[state.diff] || GENERATORS) : (mapByDeck[state.deck] || GENERATORS);
       for (let tries = 0; tries < 30; tries++) {
-        const q = pick(pool)(state.diff);
+        const d = effDiff();
+        const pool = state.deck === 'mixed' ? (mixedByDiff[d] || GENERATORS) : (mapByDeck[state.deck] || GENERATORS);
+        const q = pick(pool)(d);
         if (state.currentQ && q.answerSummary === state.currentQ.answerSummary && q.deck === state.currentQ.deck) continue;
         return q;
       }
-      return pick(pool)(state.diff);
+      const d = effDiff();
+      return pick(mapByDeck[state.deck] || GENERATORS)(d);
     }
 
     function renderBandLabels() {
@@ -1829,8 +1996,12 @@
       renderBandLabels();
 
       const grid = document.getElementById('inputs-grid');
-      const cols = q.fields.length <= 3 ? q.fields.length : q.fields.length === 4 ? 4 : q.fields.length === 5 ? 5 : 4;
-      grid.className = `grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-${cols} gap-2.5`;
+      if (q.fields.length === 1) {
+        grid.className = 'grid grid-cols-1 max-w-sm mx-auto gap-2.5';
+      } else {
+        const cols = q.fields.length <= 3 ? q.fields.length : q.fields.length === 4 ? 4 : q.fields.length === 5 ? 5 : 4;
+        grid.className = `grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-${cols} gap-2.5`;
+      }
       grid.innerHTML = '';
 
       q.fields.forEach((f, idx) => {
@@ -1985,6 +2156,20 @@
         document.querySelectorAll('#deck-group .pill-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         state.deck = btn.dataset.deck;
+        // Switching to a full component deck resets Single-Indicator mode back to Full Component
+        if (state.indicator !== 'off') {
+          state.indicator = 'off';
+          document.querySelectorAll('#ind-group .pill-btn').forEach((b) => b.classList.toggle('active', b.dataset.ind === 'off'));
+        }
+        startSession();
+      });
+    });
+
+    document.querySelectorAll('#ind-group .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#ind-group .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.indicator = btn.dataset.ind;
         startSession();
       });
     });
@@ -1994,7 +2179,7 @@
         document.querySelectorAll('#diff-group .pill-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         state.diff = btn.dataset.diff;
-        // Expert auto-enables blind test (hides Band Names & Chart); Easy/Normal restores them
+        // Expert auto-enables blind test (hides Band Names & Chart); Any/Easy/Normal/Hard restores them
         const wantHelpers = state.diff !== 'expert';
         state.showBandLabels = wantHelpers;
         const lblBtn = document.getElementById('btn-labels');
