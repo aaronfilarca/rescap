@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Resistor &amp; Capacitor Speed Drill — Matsusada &amp; EngineeringA2Z Edition</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --background: #f8fafc;
+      --card: #ffffff;
+      --foreground: #0f172a;
+      --muted-foreground: #475569;
+      --border: #cbd5e1;
+      --primary: #2563eb;
+      --primary-foreground: #ffffff;
+      --success: #16a34a;
+      --warning: #d97706;
+      --error: #dc2626;
+      --chart-4: #7c3aed;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --background: #0f172a;
+        --card: #1e293b;
+        --foreground: #f8fafc;
+        --muted-foreground: #94a3b8;
+        --border: #334155;
+        --primary: #3b82f6;
+        --primary-foreground: #ffffff;
+        --success: #22c55e;
+        --warning: #f59e0b;
+        --error: #ef4444;
+        --chart-4: #a78bfa;
+      }
+    }
+    :root[data-theme="dark"] {
+      --background: #0f172a;
+      --card: #1e293b;
+      --foreground: #f8fafc;
+      --muted-foreground: #94a3b8;
+      --border: #334155;
+      --primary: #3b82f6;
+      --primary-foreground: #ffffff;
+      --success: #22c55e;
+      --warning: #f59e0b;
+      --error: #ef4444;
+      --chart-4: #a78bfa;
+    }
+    body {
+      font-family: Verdana, "Segoe UI", Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+      line-height: 1.55;
+    }
+    .mono-num {
+      font-family: Verdana, "Segoe UI", Arial, sans-serif;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+
+    .pill-btn {
+      border: 1px solid var(--border);
+      background: var(--background);
+      color: var(--foreground);
+      padding: 0.35rem 0.68rem;
+      border-radius: 0.45rem;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+    }
+    .pill-btn:hover { border-color: var(--primary); }
+    .pill-btn.active {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-color: var(--primary);
+    }
+
+    .choice-btn {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+      width: 100%;
+      text-align: left;
+      padding: 0.85rem 1.05rem;
+      border-radius: 0.65rem;
+      border: 1.5px solid var(--border);
+      background-color: var(--background);
+      color: var(--foreground);
+      cursor: pointer;
+      transition: transform 80ms ease, border-color 100ms ease, background-color 100ms ease, box-shadow 100ms ease;
+      min-height: 3.7rem;
+    }
+    .choice-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background-color: color-mix(in srgb, var(--primary) 7%, var(--background));
+      transform: translateY(-1px);
+    }
+    .choice-btn:disabled { cursor: default; }
+
+    .choice-btn.is-correct {
+      border-color: var(--success) !important;
+      background-color: color-mix(in srgb, var(--success) 20%, var(--background)) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--success) 25%, transparent);
+    }
+    .choice-btn.is-wrong {
+      border-color: var(--error) !important;
+      background-color: color-mix(in srgb, var(--error) 18%, var(--background)) !important;
+      box-shadow: 0 0 0 2px color-mix(in srgb, var(--error) 22%, transparent);
+    }
+
+    .kbd-tag {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.65rem;
+      height: 1.65rem;
+      border-radius: 0.35rem;
+      border: 1px solid var(--border);
+      background-color: var(--card);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted-foreground);
+      flex-shrink: 0;
+    }
+
+    .stat-card {
+      background-color: var(--background);
+      border: 1px solid var(--border);
+      border-radius: 0.55rem;
+      padding: 0.5rem 0.75rem;
+    }
+
+    .badge-res {
+      display: inline-block;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background-color: color-mix(in srgb, var(--warning) 20%, var(--background));
+      border: 1px solid var(--warning);
+    }
+    .badge-cap {
+      display: inline-block;
+      padding: 0.14rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      background-color: color-mix(in srgb, var(--primary) 18%, var(--background));
+      border: 1px solid var(--primary);
+    }
+
+    .timer-track {
+      height: 0.42rem;
+      border-radius: 999px;
+      background-color: color-mix(in srgb, var(--muted-foreground) 18%, transparent);
+      overflow: hidden;
+    }
+    .timer-fill {
+      height: 100%;
+      background-color: var(--primary);
+      transition: width 100ms linear, background-color 200ms ease;
+    }
+
+    .swatch-dot {
+      display: inline-block;
+      width: 0.82rem;
+      height: 0.82rem;
+      border-radius: 0.2rem;
+      border: 1px solid color-mix(in srgb, var(--foreground) 30%, transparent);
+      vertical-align: middle;
+      margin-right: 0.32rem;
+    }
+
+    .exp-row {
+      border-radius: 0.45rem;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.7rem;
+      font-size: 0.76rem;
+      background-color: var(--background);
+    }
+    .exp-row.exp-ok {
+      border-color: var(--success);
+      background-color: color-mix(in srgb, var(--success) 10%, var(--background));
+    }
+    .exp-row.exp-picked-wrong {
+      border-color: var(--error);
+      background-color: color-mix(in srgb, var(--error) 10%, var(--background));
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased m-0 p-0">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-5 space-y-4">
+
+    <!-- HEADER & CONTROLS -->
+    <header class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 sm:p-5 space-y-3.5">
+      <div class="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">
+            Matsusada &amp; EngineeringA2Z Aligned &bull; Close-Number Speed Drill
+          </div>
+          <h1 class="text-lg sm:text-xl font-bold">
+            Resistor &amp; Capacitor Markings Speed Drill Arena
+          </h1>
+          <p class="text-xs text-[var(--muted-foreground)] mt-0.5">
+            Close-number 4-choice drills (e.g. <code>63</code> / <code>74</code> / <code>85</code>) with an <strong>explanation for every single answer option</strong>. Press <strong>1&ndash;4</strong> to answer, <strong>Space/Enter</strong> for next, <strong>C</strong> for band names, <strong>H</strong> for source tables, <strong>R</strong> to reset!
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="btn-theme" class="pill-btn" title="Toggle light/dark theme">Theme</button>
+          <button id="btn-labels" class="pill-btn" title="Shortcut: C">Band Names (C): OFF</button>
+          <button id="btn-cheat" class="pill-btn" title="Shortcut: H">Reference Tables (H)</button>
+          <button id="btn-restart" class="pill-btn active" title="Shortcut: R">Reset (R)</button>
+        </div>
+      </div>
+
+      <!-- Mode & Pace Selectors -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2.5 border-t border-[var(--border)]">
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Component Deck</div>
+          <div class="flex flex-wrap gap-1.5" id="deck-group">
+            <button class="pill-btn active" data-deck="mixed">Mixed (All 8)</button>
+            <button class="pill-btn" data-deck="r4">4-Band R</button>
+            <button class="pill-btn" data-deck="r5">5-Band R</button>
+            <button class="pill-btn" data-deck="r6">6-Band R (PPM)</button>
+            <button class="pill-btn" data-deck="smd">SMD Chip R (R/L)</button>
+            <button class="pill-btn" data-deck="ccap">3/4-Band Color Cap</button>
+            <button class="pill-btn" data-deck="cer">3-Digit Cap (pF)</button>
+            <button class="pill-btn" data-deck="vcode">Voltage Code</button>
+            <button class="pill-btn" data-deck="pol">Electrolytic &amp; Tantalum</button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Pace &amp; Flow</div>
+          <div class="flex flex-wrap items-center gap-1.5" id="pace-group">
+            <button class="pill-btn active" data-pace="blitz60">60s Blitz</button>
+            <button class="pill-btn" data-pace="blitz120">120s Marathon</button>
+            <button class="pill-btn" data-pace="run20">20-Item Sprint</button>
+            <button class="pill-btn" data-pace="endless">Endless</button>
+            <label class="inline-flex items-center gap-1.5 text-xs ml-1 cursor-pointer select-none" title="Keep OFF to read all 4 answer explanations; turn ON for rapid blitz">
+              <input id="chk-auto" type="checkbox" class="accent-[var(--primary)]" />
+              <span>Auto-Next</span>
+            </label>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- COLLAPSIBLE SOURCE REFERENCE TABLES (MATSUSADA + ENGINEERINGA2Z) -->
+    <section id="cheat-sheet" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-4 space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-[var(--primary)]">Source Reference Tables (Matsusada Precision &amp; EngineeringA2Z)</h2>
+        <button id="btn-cheat-close" class="text-xs text-[var(--muted-foreground)] hover:underline cursor-pointer">Hide (H)</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div class="stat-card space-y-1.5">
+          <div class="font-bold text-[var(--primary)]">Resistor &amp; Color-Cap Bands (EngA2Z + Matsusada)</div>
+          <div id="cheat-color-rows" class="space-y-1"></div>
+        </div>
+        <div class="stat-card space-y-2">
+          <div class="font-bold text-[var(--primary)]">Matsusada SMD, 3-Digit Cap, Voltage &amp; Polarity Tables</div>
+          <div class="space-y-1.5">
+            <div><strong>SMD Chip R:</strong> <code>103 = 10 k&Omega;</code>, <code>1003 = 100 k&Omega;</code>, <code>R047 = 0.047 &Omega;</code> (<code>R</code> = &Omega; decimal), <code>10L0 = 10 m&Omega;</code> (<code>L</code> = m&Omega; decimal).</div>
+            <div><strong>3-Digit Cap (pF):</strong> <code>100=10pF</code>, <code>101=100pF</code>, <code>102=1000pF (1nF)</code>, <code>103=0.01&mu;F</code>, <code>104=0.1&mu;F</code>, <code>105=1&mu;F</code>, <code>106=10&mu;F</code>.</div>
+            <div><strong>EngA2Z 3/4-Band Cap Tol:</strong> Brown <code>&plusmn;1%</code>, Red <code>&plusmn;2%</code>, Green <code>&plusmn;5%</code>, Gold <code>&plusmn;5%</code>, Silver <code>&plusmn;10%</code> (mult: Black <code>10<sup>0</sup></code>&ndash;Blue <code>10<sup>6</sup></code>, Gold <code>0.1</code>, Silver <code>0.01</code> pF).</div>
+            <div><strong>Matsusada Voltage Codes:</strong> Prefix <code>0=&times;1</code>, <code>1=&times;10</code>, <code>2=&times;100</code>, <code>3=&times;1000</code> + Letter: <code>A=1, C=1.6, D=2, E=2.5, G=4, H=5, J=6.3, K=8, V=3.5</code> (e.g. <code>0E=2.5V</code>, <code>1C=16V</code>, <code>1E=25V</code>, <code>1H=50V</code>, <code>2A=100V</code>).</div>
+            <div><strong>Polarity (Matsusada):</strong> <strong>Aluminum Electrolytic</strong> stripe + shorter lead = <strong>Negative (&minus;)</strong>; <strong>Tantalum</strong> white band + longer lead = <strong>Positive (+)</strong>!</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LIVE HUD -->
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+      <div class="stat-card">
+        <div class="text-[10px] font-bold uppercase text-[var(--muted-foreground)]">Timer</div>
+        <div id="hud-timer" class="text-lg font-bold text-[var(--primary)]">60.0s</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-[10px] font-bold uppercase text-[var(--muted-foreground)]">Score</div>
+        <div id="hud-score" class="text-lg font-bold">0 / 0</div>
+      </div>
+      <div class="stat-card">
+        <div class="text-[10px] font-bold uppercase text-[var(--muted-foreground)]">Streak</div>
+        <div id="hud-streak" class="text-lg font-bold text-[var(--success)]">0 <span class="text-xs font-normal text-[var(--muted-foreground)]">(best 0)</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="text-[10px] font-bold uppercase text-[var(--muted-foreground)]">Accuracy</div>
+        <div id="hud-acc" class="text-lg font-bold">&mdash;</div>
+      </div>
+      <div class="stat-card col-span-2 sm:col-span-1">
+        <div class="text-[10px] font-bold uppercase text-[var(--muted-foreground)]">Avg Pace</div>
+        <div id="hud-pace" class="text-lg font-bold">&mdash;</div>
+      </div>
+    </section>
+
+    <!-- PROGRESS / COUNTDOWN BAR -->
+    <div class="timer-track">
+      <div id="timer-fill" class="timer-fill" style="width: 100%;"></div>
+    </div>
+
+    <!-- ACTIVE DRILL STAGE -->
+    <main id="drill-stage" class="bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="q-type-badge" class="badge-res">4-BAND RESISTOR</span>
+          <span id="q-prompt-text" class="text-xs sm:text-sm font-semibold text-[var(--muted-foreground)]">Read the resistance &amp; tolerance</span>
+        </div>
+        <div id="q-counter" class="text-xs font-bold text-[var(--muted-foreground)]">Item #1</div>
+      </div>
+
+      <!-- REALISTIC PHYSICAL SVG STAGE -->
+      <div class="bg-[var(--background)] border border-[var(--border)] rounded-xl px-4 py-4 flex flex-col items-center justify-center min-h-[195px]">
+        <div id="svg-stage" class="w-full max-w-[560px] flex items-center justify-center"></div>
+        <div id="band-label-strip" class="hidden mt-2 flex flex-wrap items-center justify-center gap-2 text-xs"></div>
+      </div>
+
+      <!-- 4 CLOSE-NUMBER CHOICES GRID -->
+      <div id="choices-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+      <!-- PER-ANSWER EXPLANATION PANEL -->
+      <div id="feedback-bar" class="hidden rounded-lg border p-4 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div id="fb-title" class="text-sm font-bold"></div>
+            <div id="fb-rule" class="text-xs text-[var(--muted-foreground)] mono-num mt-0.5"></div>
+          </div>
+          <button id="btn-next" class="pill-btn active">Next Item (Space / Enter)</button>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Explanation for Each Answer Option</div>
+          <div id="fb-per-choice" class="grid grid-cols-1 gap-1.5"></div>
+        </div>
+      </div>
+    </main>
+
+    <!-- SUMMARY PANEL -->
+    <section id="summary-panel" class="hidden bg-[var(--card)] border border-[var(--border)] rounded-xl p-5 sm:p-6 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border)] pb-3">
+        <div>
+          <div class="text-xs font-bold uppercase tracking-wider text-[var(--success)]">Session Complete!</div>
+          <h2 id="sum-headline" class="text-xl font-bold">Great Sprint!</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="btn-redrill-missed" class="pill-btn hidden">Re-Drill Missed Only</button>
+          <button id="btn-play-again" class="pill-btn active">Run Again (R)</button>
+        </div>
+      </div>
+      <div id="sum-stats" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 text-center"></div>
+      <div class="space-y-1.5">
+        <div class="text-xs font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Performance by Component</div>
+        <div id="sum-cat-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs"></div>
+      </div>
+      <div id="sum-missed-wrap" class="space-y-2 hidden">
+        <div class="text-xs font-bold uppercase tracking-wide text-[var(--error)]">Missed Components &amp; Instant Fixes</div>
+        <div id="sum-missed-list" class="space-y-2 max-h-72 overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+  </div>
+
+  <script>
+    // ==================== EXACT SOURCE TABLES (MATSUSADA + ENGINEERINGA2Z) ====================
+    const COLORS = {
+      black:  { name: 'Black',  hex: '#1c1917', digit: 0, mult: 1,       multLbl: '×10⁰ (1)',    tol: null, capTol: null, tcr: 250 },
+      brown:  { name: 'Brown',  hex: '#7c3f1d', digit: 1, mult: 10,      multLbl: '×10¹ (10)',   tol: 1,    capTol: 1,    tcr: 100 },
+      red:    { name: 'Red',    hex: '#dc2626', digit: 2, mult: 100,     multLbl: '×10² (100)',  tol: 2,    capTol: 2,    tcr: 50  },
+      orange: { name: 'Orange', hex: '#f97316', digit: 3, mult: 1e3,     multLbl: '×10³ (1k)',   tol: null, capTol: null, tcr: 15  },
+      yellow: { name: 'Yellow', hex: '#eab308', digit: 4, mult: 1e4,     multLbl: '×10⁴ (10k)',  tol: null, capTol: null, tcr: 25  },
+      green:  { name: 'Green',  hex: '#16a34a', digit: 5, mult: 1e5,     multLbl: '×10⁵ (100k)', tol: 0.5,  capTol: 5,    tcr: 20  },
+      blue:   { name: 'Blue',   hex: '#2563eb', digit: 6, mult: 1e6,     multLbl: '×10⁶ (1M)',   tol: 0.25, capTol: null, tcr: 10  },
+      violet: { name: 'Violet', hex: '#7c3aed', digit: 7, mult: 1e7,     multLbl: '×10⁷ (10M)',  tol: 0.1,  capTol: null, tcr: 5   },
+      grey:   { name: 'Gray',   hex: '#6b7280', digit: 8, mult: 1e8,     multLbl: '×10⁸ (100M)', tol: null, capTol: null, tcr: null },
+      white:  { name: 'White',  hex: '#f8fafc', digit: 9, mult: 1e9,     multLbl: '×10⁹ (1G)',   tol: null, capTol: null, tcr: null },
+      gold:   { name: 'Gold',   hex: '#d4a017', digit: null, mult: 0.1,  multLbl: '×10⁻¹ (0.1)', tol: 5,    capTol: 5,    tcr: null },
+      silver: { name: 'Silver', hex: '#b4bac2', digit: null, mult: 0.01, multLbl: '×10⁻² (0.01)',tol: 10,   capTol: 10,   tcr: null }
+    };
+    const DIGIT_KEYS = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white'];
+
+    // Matsusada Rated Voltage [V] Alphabetic Character Codes Table
+    const VOLT_CODES = [
+      { code: '0E', v: 2.5,  pre: '0 (×1)',    letBase: 'E (2.5)' },
+      { code: '0G', v: 4,    pre: '0 (×1)',    letBase: 'G (4)' },
+      { code: '0H', v: 5,    pre: '0 (×1)',    letBase: 'H (5)' },
+      { code: '0J', v: 6.3,  pre: '0 (×1)',    letBase: 'J (6.3)' },
+      { code: '1A', v: 10,   pre: '1 (×10)',   letBase: 'A (1)' },
+      { code: '1C', v: 16,   pre: '1 (×10)',   letBase: 'C (1.6)' },
+      { code: '1D', v: 20,   pre: '1 (×10)',   letBase: 'D (2)' },
+      { code: '1E', v: 25,   pre: '1 (×10)',   letBase: 'E (2.5)' },
+      { code: '1V', v: 35,   pre: '1 (×10)',   letBase: 'V (3.5)' },
+      { code: '1H', v: 50,   pre: '1 (×10)',   letBase: 'H (5)' },
+      { code: '1J', v: 63,   pre: '1 (×10)',   letBase: 'J (6.3)' },
+      { code: '2A', v: 100,  pre: '2 (×100)',  letBase: 'A (1)' },
+      { code: '2C', v: 160,  pre: '2 (×100)',  letBase: 'C (1.6)' },
+      { code: '2D', v: 200,  pre: '2 (×100)',  letBase: 'D (2)' },
+      { code: '2E', v: 250,  pre: '2 (×100)',  letBase: 'E (2.5)' },
+      { code: '2G', v: 400,  pre: '2 (×100)',  letBase: 'G (4)' },
+      { code: '2H', v: 500,  pre: '2 (×100)',  letBase: 'H (5)' },
+      { code: '2J', v: 630,  pre: '2 (×100)',  letBase: 'J (6.3)' },
+      { code: '3A', v: 1000, pre: '3 (×1000)', letBase: 'A (1)' }
+    ];
+
+    const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+    const shuffle = (arr) => {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    };
+    const clampDigit = (d, minD = 0) => Math.max(minD, Math.min(9, d));
+    const cleanNum = (x) => {
+      if (Number.isInteger(x)) return String(x);
+      return parseFloat(x.toPrecision(10)).toString();
+    };
+    const fmtOhmsStr = (ohms) => {
+      if (ohms >= 1e9) return `${cleanNum(ohms / 1e9)} G&Omega;`;
+      if (ohms >= 1e6) return `${cleanNum(ohms / 1e6)} M&Omega;`;
+      if (ohms >= 1e3) return `${cleanNum(ohms / 1e3)} k&Omega;`;
+      if (ohms < 1) return `${cleanNum(ohms)} &Omega;`;
+      return `${cleanNum(ohms)} &Omega;`;
+    };
+    const fmtCapStr = (pf) => {
+      if (pf >= 1e6) return `${cleanNum(pf / 1e6)} &mu;F`;
+      if (pf >= 1e3) return `${cleanNum(pf / 1e3)} nF`;
+      return `${cleanNum(pf)} pF`;
+    };
+    const colorOfDigit = (d) => COLORS[DIGIT_KEYS[d]].name;
+    const colorOfTol = (t, isCap = false) => {
+      if (isCap) {
+        if (t === 1) return 'Brown';
+        if (t === 2) return 'Red';
+        if (t === 5) return 'Green/Gold';
+        if (t === 10) return 'Silver';
+      }
+      const found = Object.values(COLORS).find((c) => c.tol === t);
+      return found ? found.name : `±${t}%`;
+    };
+    const colorOfTcr = (ppm) => {
+      const found = Object.values(COLORS).find((c) => c.tcr === ppm);
+      return found ? found.name : `${ppm} ppm`;
+    };
+
+    // Populate Cheat Sheet Color Rows
+    (function populateCheat() {
+      const container = document.getElementById('cheat-color-rows');
+      Object.values(COLORS).forEach((c) => {
+        const d = c.digit !== null ? c.digit : '—';
+        const t = c.tol !== null ? `±${c.tol}%` : '—';
+        const ppm = c.tcr !== null ? `${c.tcr}ppm` : '—';
+        container.innerHTML += `
+          <div class="flex items-center justify-between gap-2 text-[11px]">
+            <span><span class="swatch-dot" style="background:${c.hex};"></span><strong>${c.name}</strong></span>
+            <span class="text-[var(--muted-foreground)]">D:${d} | ${c.multLbl} | R-Tol:${t} | TCR:${ppm}</span>
+          </div>`;
+      });
+    })();
+
+    // ==================== REALISTIC PHYSICAL SVG RENDERERS ====================
+    function renderResistorSVG(bandKeys, bandCount) {
+      const isPrecision = bandCount >= 5;
+      const bodyGradId = `resBody${bandCount}`;
+      const bodyTop = isPrecision ? '#7ec4e8' : '#f1dab1';
+      const bodyMid = isPrecision ? '#4a9ec9' : '#d8b47b';
+      const bodyBot = isPrecision ? '#2f7299' : '#a98249';
+      const bodyStroke = isPrecision ? '#275d7d' : '#8a6635';
+
+      const xs = bandCount === 6
+        ? [154, 186, 218, 250, 296, 354]
+        : bandCount === 5
+          ? [168, 206, 244, 282, 342]
+          : [175, 222, 269, 340];
+      const bw = bandCount === 6 ? 17 : bandCount === 5 ? 20 : 24;
+
+      const bandsMarkup = bandKeys.map((k, idx) => {
+        const c = COLORS[k];
+        const x = xs[idx];
+        const stroke = k === 'white' ? 'stroke="#94a3b8" stroke-width="0.8"' : '';
+        return `
+          <rect x="${x}" y="46" width="${bw}" height="78" fill="${c.hex}" ${stroke} />
+          <rect x="${x}" y="46" width="${bw}" height="22" fill="#ffffff" opacity="0.24" />
+          <rect x="${x}" y="102" width="${bw}" height="22" fill="#000000" opacity="0.18" />
+        `;
+      }).join('');
+
+      const bodyPath = `M 148 48
+                     C 138 48, 134 58, 134 85
+                     C 134 112, 138 122, 148 122
+                     L 182 122
+                     C 194 122, 198 115, 206 115
+                     L 334 115
+                     C 342 115, 346 122, 358 122
+                     L 392 122
+                     C 402 122, 406 112, 406 85
+                     C 406 58, 402 48, 392 48
+                     L 358 48
+                     C 346 48, 342 55, 334 55
+                     L 206 55
+                     C 198 55, 194 48, 182 48 Z`;
+      const clipId = `resClip${bandCount}`;
+      const rightCue = bandCount === 6 ? 'Tol + TCR (ppm)' : 'Tol. band';
+
+      return `
+        <svg viewBox="0 0 540 170" class="w-full h-auto max-h-[170px]" role="img" aria-label="${bandCount}-band axial resistor">
+          <defs>
+            <linearGradient id="leadMetal" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#e2e8f0" />
+              <stop offset="40%" stop-color="#cbd5e1" />
+              <stop offset="75%" stop-color="#64748b" />
+              <stop offset="100%" stop-color="#94a3b8" />
+            </linearGradient>
+            <linearGradient id="${bodyGradId}" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="${bodyTop}" />
+              <stop offset="45%" stop-color="${bodyMid}" />
+              <stop offset="100%" stop-color="${bodyBot}" />
+            </linearGradient>
+            <clipPath id="${clipId}"><path d="${bodyPath}" /></clipPath>
+            <filter id="softShadow" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.18" />
+            </filter>
+          </defs>
+          <rect x="20" y="79" width="126" height="12" rx="4" fill="url(#leadMetal)" stroke="#475569" stroke-width="0.9" />
+          <rect x="394" y="79" width="126" height="12" rx="4" fill="url(#leadMetal)" stroke="#475569" stroke-width="0.9" />
+          <g filter="url(#softShadow)">
+            <path d="${bodyPath}" fill="url(#${bodyGradId})" />
+            <g clip-path="url(#${clipId})">${bandsMarkup}</g>
+            <path d="${bodyPath}" fill="none" stroke="${bodyStroke}" stroke-width="1.6" />
+            <path d="M 152 54 L 388 54" stroke="#ffffff" stroke-width="4" stroke-linecap="round" opacity="0.22" />
+          </g>
+          <text x="160" y="148" fill="var(--muted-foreground)" font-size="11" font-family="Verdana, sans-serif">Read left &rarr; right</text>
+          <text x="322" y="148" fill="var(--muted-foreground)" font-size="11" font-family="Verdana, sans-serif">${rightCue}</text>
+        </svg>`;
+    }
+
+    function renderSMDResistorSVG(codeStr, subLabel) {
+      return `
+        <svg viewBox="0 0 420 170" class="w-full h-auto max-h-[170px]" role="img" aria-label="SMD chip resistor marked ${codeStr}">
+          <defs>
+            <linearGradient id="smdPad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f1f5f9" />
+              <stop offset="50%" stop-color="#cbd5e1" />
+              <stop offset="100%" stop-color="#94a3b8" />
+            </linearGradient>
+            <linearGradient id="smdBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#27272a" />
+              <stop offset="55%" stop-color="#18181b" />
+              <stop offset="100%" stop-color="#09090b" />
+            </linearGradient>
+            <filter id="smdShadow" x="-10%" y="-10%" width="120%" height="130%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.24" />
+            </filter>
+          </defs>
+          <g filter="url(#smdShadow)">
+            <rect x="74" y="34" width="272" height="102" rx="10" fill="url(#smdPad)" stroke="#64748b" stroke-width="1.5" />
+            <rect x="116" y="36" width="188" height="98" rx="3" fill="url(#smdBody)" stroke="#3f3f46" stroke-width="1.2" />
+            <rect x="122" y="40" width="176" height="8" rx="3" fill="#ffffff" opacity="0.08" />
+            <text x="210" y="100" text-anchor="middle" fill="#f8fafc" font-size="38" font-weight="700" font-family="Verdana, sans-serif" letter-spacing="2.5">${codeStr}</text>
+          </g>
+          <text x="210" y="156" text-anchor="middle" fill="var(--muted-foreground)" font-size="11" font-family="Verdana, sans-serif">${subLabel}</text>
+        </svg>`;
+    }
+
+    function renderColorCapSVG(bandKeys) {
+      // Exact EngineeringA2Z 3-Band or 4-Band Color-Coded Capacitor (pF)
+      const is4 = bandKeys.length === 4;
+      const bodyPath = `M 122 50
+                        C 122 24, 146 16, 180 16
+                        C 214 16, 238 24, 238 50
+                        L 238 112
+                        C 238 126, 226 132, 212 132
+                        L 148 132
+                        C 134 132, 122 126, 122 112 Z`;
+      const ys = is4 ? [16, 46, 74, 102] : [16, 54, 92];
+      const hs = is4 ? [30, 28, 28, 32] : [38, 38, 42];
+      const stripes = bandKeys.map((k, i) => `<rect x="120" y="${ys[i]}" width="120" height="${hs[i]}" fill="${COLORS[k].hex}" />`).join('');
+      const labels = is4
+        ? [
+            { y: 36, t: 'B1: 1st digit' },
+            { y: 65, t: 'B2: 2nd digit' },
+            { y: 93, t: 'B3: Mult (pF)' },
+            { y: 121, t: 'B4: Tolerance' }
+          ]
+        : [
+            { y: 40, t: 'B1: 1st digit' },
+            { y: 77, t: 'B2: 2nd digit' },
+            { y: 115, t: 'B3: Mult (pF)' }
+          ];
+
+      return `
+        <svg viewBox="0 0 380 192" class="w-full h-auto max-h-[188px]" role="img" aria-label="${bandKeys.length}-band color-coded capacitor">
+          <defs>
+            <linearGradient id="ccLead" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#64748b" />
+              <stop offset="50%" stop-color="#e2e8f0" />
+              <stop offset="100%" stop-color="#64748b" />
+            </linearGradient>
+            <clipPath id="ccClip"><path d="${bodyPath}" /></clipPath>
+            <filter id="ccShadow" x="-15%" y="-15%" width="130%" height="135%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.22" />
+            </filter>
+          </defs>
+          <rect x="148" y="128" width="8" height="54" rx="3" fill="url(#ccLead)" stroke="#475569" stroke-width="0.8" />
+          <rect x="204" y="128" width="8" height="54" rx="3" fill="url(#ccLead)" stroke="#475569" stroke-width="0.8" />
+          <g filter="url(#ccShadow)">
+            <g clip-path="url(#ccClip)">
+              ${stripes}
+              <rect x="122" y="16" width="22" height="118" fill="#000000" opacity="0.14" />
+              <rect x="148" y="16" width="18" height="118" fill="#ffffff" opacity="0.22" />
+              <rect x="216" y="16" width="22" height="118" fill="#000000" opacity="0.18" />
+            </g>
+            <path d="${bodyPath}" fill="none" stroke="#334155" stroke-width="1.8" />
+          </g>
+          ${labels.map((l) => `<text x="252" y="${l.y}" fill="var(--muted-foreground)" font-size="10.5" font-family="Verdana, sans-serif">${l.t}</text>`).join('')}
+        </svg>`;
+    }
+
+    function renderCeramicCapSVG(topText, subText) {
+      return `
+        <svg viewBox="0 0 360 190" class="w-full h-auto max-h-[185px]" role="img" aria-label="Ceramic disc capacitor marked ${topText}">
+          <defs>
+            <radialGradient id="cerDisc" cx="38%" cy="32%" r="65%">
+              <stop offset="0%" stop-color="#f6ba78" />
+              <stop offset="55%" stop-color="#dc883c" />
+              <stop offset="100%" stop-color="#a85b1e" />
+            </radialGradient>
+            <linearGradient id="capLead" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#64748b" />
+              <stop offset="45%" stop-color="#e2e8f0" />
+              <stop offset="100%" stop-color="#64748b" />
+            </linearGradient>
+            <filter id="capShadow" x="-15%" y="-15%" width="130%" height="135%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.2" />
+            </filter>
+          </defs>
+          <rect x="148" y="116" width="8" height="62" rx="3" fill="url(#capLead)" stroke="#475569" stroke-width="0.8" />
+          <rect x="204" y="116" width="8" height="62" rx="3" fill="url(#capLead)" stroke="#475569" stroke-width="0.8" />
+          <path d="M 143 114 Q 152 135 161 114 Z" fill="#b86524" />
+          <path d="M 199 114 Q 208 135 217 114 Z" fill="#b86524" />
+          <g filter="url(#capShadow)">
+            <circle cx="180" cy="74" r="56" fill="url(#cerDisc)" stroke="#8c4714" stroke-width="2" />
+            <ellipse cx="164" cy="48" rx="22" ry="11" fill="#ffffff" opacity="0.22" transform="rotate(-18 164 48)" />
+          </g>
+          <text x="180" y="76" text-anchor="middle" fill="#1e140c" font-size="25" font-weight="700" font-family="Verdana, sans-serif" letter-spacing="1.5">${topText}</text>
+          <line x1="146" y1="84" x2="214" y2="84" stroke="#1e140c" stroke-width="2.2" stroke-linecap="round" opacity="0.8" />
+          <text x="180" y="103" text-anchor="middle" fill="#2c1d12" font-size="12" font-weight="700" font-family="Verdana, sans-serif" opacity="0.88">${subText}</text>
+        </svg>`;
+    }
+
+    function renderFilmCapVoltageSVG(vCode, capCode) {
+      return `
+        <svg viewBox="0 0 360 190" class="w-full h-auto max-h-[185px]" role="img" aria-label="Film capacitor marked ${vCode} ${capCode}">
+          <defs>
+            <linearGradient id="filmBody" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#4ade80" />
+              <stop offset="50%" stop-color="#15803d" />
+              <stop offset="100%" stop-color="#14532d" />
+            </linearGradient>
+            <linearGradient id="filmLead" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#64748b" />
+              <stop offset="50%" stop-color="#e2e8f0" />
+              <stop offset="100%" stop-color="#64748b" />
+            </linearGradient>
+            <filter id="filmShadow" x="-15%" y="-15%" width="130%" height="135%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.22" />
+            </filter>
+          </defs>
+          <rect x="144" y="122" width="8" height="58" rx="3" fill="url(#filmLead)" stroke="#475569" stroke-width="0.8" />
+          <rect x="208" y="122" width="8" height="58" rx="3" fill="url(#filmLead)" stroke="#475569" stroke-width="0.8" />
+          <g filter="url(#filmShadow)">
+            <rect x="116" y="24" width="128" height="104" rx="22" fill="url(#filmBody)" stroke="#14532d" stroke-width="2" />
+            <ellipse cx="152" cy="42" rx="26" ry="8" fill="#ffffff" opacity="0.18" />
+          </g>
+          <text x="180" y="66" text-anchor="middle" fill="#f8fafc" font-size="22" font-weight="700" font-family="Verdana, sans-serif" letter-spacing="1.5">${vCode} ${capCode}</text>
+          <text x="180" y="96" text-anchor="middle" fill="#dcfce7" font-size="11.5" font-weight="600" font-family="Verdana, sans-serif">Voltage Code: ${vCode}</text>
+        </svg>`;
+    }
+
+    function renderElectrolyticCapSVG(valLabel, voltLabel) {
+      return `
+        <svg viewBox="0 0 360 195" class="w-full h-auto max-h-[190px]" role="img" aria-label="Aluminum electrolytic capacitor ${valLabel} ${voltLabel}">
+          <defs>
+            <linearGradient id="elecCan" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#1e293b" />
+              <stop offset="28%" stop-color="#334155" />
+              <stop offset="65%" stop-color="#0f172a" />
+              <stop offset="100%" stop-color="#1e293b" />
+            </linearGradient>
+            <linearGradient id="elecTop" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#94a3b8" />
+              <stop offset="50%" stop-color="#e2e8f0" />
+              <stop offset="100%" stop-color="#64748b" />
+            </linearGradient>
+            <linearGradient id="elecLead" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#64748b" />
+              <stop offset="50%" stop-color="#e2e8f0" />
+              <stop offset="100%" stop-color="#64748b" />
+            </linearGradient>
+            <filter id="elecShadow" x="-15%" y="-15%" width="130%" height="135%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.22" />
+            </filter>
+          </defs>
+          <rect x="152" y="128" width="7" height="58" rx="3" fill="url(#elecLead)" stroke="#475569" stroke-width="0.8" />
+          <rect x="201" y="128" width="7" height="42" rx="3" fill="url(#elecLead)" stroke="#475569" stroke-width="0.8" />
+          <g filter="url(#elecShadow)">
+            <ellipse cx="180" cy="24" rx="46" ry="11" fill="url(#elecTop)" stroke="#475569" stroke-width="1.3" />
+            <path d="M 134 24 L 134 124 A 46 11 0 0 0 226 124 L 226 24 A 46 11 0 0 1 134 24 Z" fill="url(#elecCan)" stroke="#0f172a" stroke-width="1.5" />
+            <path d="M 204 33 L 204 133 A 46 11 0 0 0 222 128 L 222 28 A 46 11 0 0 1 204 33 Z" fill="#cbd5e1" opacity="0.92" />
+            <text x="213" y="64" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="700" font-family="Verdana, sans-serif">&minus;</text>
+            <text x="213" y="92" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="700" font-family="Verdana, sans-serif">&minus;</text>
+            <text x="213" y="120" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="700" font-family="Verdana, sans-serif">&minus;</text>
+            <rect x="142" y="34" width="8" height="90" rx="4" fill="#ffffff" opacity="0.16" />
+          </g>
+          <text x="170" y="72" text-anchor="middle" fill="#f8fafc" font-size="15.5" font-weight="700" font-family="Verdana, sans-serif">${valLabel}</text>
+          <text x="170" y="98" text-anchor="middle" fill="#cbd5e1" font-size="14" font-weight="700" font-family="Verdana, sans-serif">${voltLabel}</text>
+          <text x="170" y="117" text-anchor="middle" fill="#94a3b8" font-size="9.5" font-family="Verdana, sans-serif">Al Electrolytic</text>
+        </svg>`;
+    }
+
+    function renderTantalumCapSVG(valLabel, voltLabel) {
+      // Matsusada Tantalum dipped bead: yellow-orange teardrop + white vertical band & longer leg on POSITIVE (+) side!
+      return `
+        <svg viewBox="0 0 360 195" class="w-full h-auto max-h-[190px]" role="img" aria-label="Tantalum dipped capacitor ${valLabel} ${voltLabel}">
+          <defs>
+            <radialGradient id="tantBody" cx="38%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="55%" stop-color="#eab308" />
+              <stop offset="100%" stop-color="#b45309" />
+            </radialGradient>
+            <linearGradient id="tantLead" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#64748b" />
+              <stop offset="50%" stop-color="#e2e8f0" />
+              <stop offset="100%" stop-color="#64748b" />
+            </linearGradient>
+            <filter id="tantShadow" x="-15%" y="-15%" width="130%" height="135%">
+              <feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity="0.22" />
+            </filter>
+          </defs>
+          <!-- Longer LEFT lead (positive side with white band), shorter RIGHT lead -->
+          <rect x="150" y="122" width="7" height="62" rx="3" fill="url(#tantLead)" stroke="#475569" stroke-width="0.8" />
+          <rect x="203" y="122" width="7" height="44" rx="3" fill="url(#tantLead)" stroke="#475569" stroke-width="0.8" />
+          <g filter="url(#tantShadow)">
+            <path d="M 180 20 C 142 20, 126 52, 130 92 C 133 118, 152 128, 180 128 C 208 128, 227 118, 230 92 C 234 52, 218 20, 180 20 Z"
+                  fill="url(#tantBody)" stroke="#92400e" stroke-width="1.8" />
+            <!-- White polarity band on POSITIVE side (Matsusada Fig. c) -->
+            <rect x="142" y="42" width="12" height="72" rx="5" fill="#f8fafc" opacity="0.92" />
+            <text x="148" y="66" text-anchor="middle" fill="#92400e" font-size="12" font-weight="700" font-family="Verdana, sans-serif">+</text>
+            <text x="148" y="102" text-anchor="middle" fill="#92400e" font-size="12" font-weight="700" font-family="Verdana, sans-serif">+</text>
+          </g>
+          <text x="191" y="72" text-anchor="middle" fill="#451a03" font-size="15.5" font-weight="700" font-family="Verdana, sans-serif">${valLabel}</text>
+          <text x="191" y="96" text-anchor="middle" fill="#451a03" font-size="13.5" font-weight="700" font-family="Verdana, sans-serif">${voltLabel}</text>
+          <text x="191" y="114" text-anchor="middle" fill="#78350f" font-size="9.5" font-weight="700" font-family="Verdana, sans-serif">Tantalum</text>
+        </svg>`;
+    }
+
+    // ==================== BUILDER WITH PER-OPTION EXPLANATIONS ====================
+    function buildMC({ deck, badge, badgeCls, cat, promptText, svg, bandKeys, correctOpt, wrongOpts, summaryRule }) {
+      const seen = new Set([correctOpt.html]);
+      const items = [{ html: correctOpt.html, why: correctOpt.why, isCorrect: true }];
+      for (const w of wrongOpts) {
+        if (!seen.has(w.html) && items.length < 4) {
+          seen.add(w.html);
+          items.push({ html: w.html, why: w.why, isCorrect: false });
+        }
+      }
+      const shuffled = shuffle(items);
+      return {
+        deck, badge, badgeCls, cat, promptText, svg, bandKeys,
+        options: shuffled,
+        correctIdx: shuffled.findIndex((x) => x.isCorrect),
+        ansHtml: correctOpt.html,
+        summaryRule
+      };
+    }
+
+    // ==================== 8 SOURCE-EXACT GENERATORS (EVERY OPTION EXPLAINED) ====================
+
+    // 1. 4-Band Carbon Film Resistor (Matsusada + EngA2Z)
+    function gen4BandResistor() {
+      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const multKey = pick(['gold', 'black', 'brown', 'red', 'orange', 'yellow', 'green']);
+      const tolKey = pick(['gold', 'gold', 'silver', 'brown', 'red']);
+      const bands = [DIGIT_KEYS[d1], DIGIT_KEYS[d2], multKey, tolKey];
+
+      const mult = COLORS[multKey].mult;
+      const base = d1 * 10 + d2;
+      const ohms = base * mult;
+      const tol = COLORS[tolKey].tol;
+      const tolStr = `&plusmn;${tol}%`;
+      const b1N = COLORS[bands[0]].name, b2N = COLORS[bands[1]].name;
+      const mN = COLORS[multKey].name, tN = COLORS[tolKey].name;
+
+      const d1Up = clampDigit(d1 + 1, 1), d1Dn = clampDigit(d1 - 1, 1);
+      const d2Up = clampDigit(d2 + 1, 0), d2Dn = clampDigit(d2 - 1, 0);
+      const d1Up2 = clampDigit(d1 + 2, 1), d2Up2 = clampDigit(d2 + 2, 0);
+      const altTol = pick([1, 2, 5, 10].filter((x) => x !== tol));
+
+      return buildMC({
+        deck: 'r4',
+        badge: '4-BAND RESISTOR',
+        badgeCls: 'badge-res',
+        cat: '4-Band Resistor',
+        promptText: 'Read 2 digits + multiplier + tolerance (close numbers!)',
+        svg: renderResistorSVG(bands, 4),
+        bandKeys: bands,
+        correctOpt: {
+          html: `${fmtOhmsStr(ohms)} ${tolStr}`,
+          why: `Correct! ${b1N} (${d1}) + ${b2N} (${d2}) = ${base}; ${mN} (${COLORS[multKey].multLbl}) → ${base} × ${mult} = ${fmtOhmsStr(ohms)}; ${tN} = ±${tol}%.`
+        },
+        wrongOpts: shuffle([
+          {
+            html: `${fmtOhmsStr((d1Up * 10 + d2Up) * mult)} ${tolStr}`,
+            why: `Off by +1 on both digits: ${d1Up}${d2Up} would be ${colorOfDigit(d1Up)}–${colorOfDigit(d2Up)}, not ${b1N}–${b2N}.`
+          },
+          {
+            html: `${fmtOhmsStr((d1Dn * 10 + d2Dn) * mult)} ${tolStr}`,
+            why: `Off by −1 on both digits: ${d1Dn}${d2Dn} would be ${colorOfDigit(d1Dn)}–${colorOfDigit(d2Dn)}, not ${b1N}–${b2N}.`
+          },
+          {
+            html: `${fmtOhmsStr((d1Up2 * 10 + d2Up2) * mult)} ${tolStr}`,
+            why: `Digits shifted by +2: ${d1Up2}${d2Up2} corresponds to ${colorOfDigit(d1Up2)}–${colorOfDigit(d2Up2)}, not ${b1N}–${b2N}.`
+          },
+          {
+            html: `${fmtOhmsStr((d1 * 10 + d2Up) * mult)} ${tolStr}`,
+            why: `2nd band mismatch: Band 2 is ${b2N} (${d2}), not ${colorOfDigit(d2Up)} (${d2Up}).`
+          },
+          {
+            html: `${fmtOhmsStr((d1Up * 10 + d2) * mult)} ${tolStr}`,
+            why: `1st band mismatch: Band 1 is ${b1N} (${d1}), not ${colorOfDigit(d1Up)} (${d1Up}).`
+          },
+          {
+            html: `${fmtOhmsStr(ohms * 10)} ${tolStr}`,
+            why: `Multiplier off by ×10: Band 3 is ${mN} (${COLORS[multKey].multLbl}), one decade smaller than this.`
+          },
+          {
+            html: `${fmtOhmsStr(ohms)} &plusmn;${altTol}%`,
+            why: `Wrong tolerance band: Band 4 is ${tN} (±${tol}%), whereas ±${altTol}% is ${colorOfTol(altTol)}.`
+          }
+        ]),
+        summaryRule: `${bands.map((k) => COLORS[k].name).join(' – ')} → ${base} ${COLORS[multKey].multLbl} = ${fmtOhmsStr(ohms)} ±${tol}%.`
+      });
+    }
+
+    // 2. 5-Band Metal Film Precision Resistor (Matsusada + EngA2Z)
+    function gen5BandResistor() {
+      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const d3 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const multKey = pick(['gold', 'black', 'brown', 'red', 'orange', 'yellow']);
+      const tolKey = pick(['brown', 'brown', 'red', 'green', 'blue', 'violet']);
+      const bands = [DIGIT_KEYS[d1], DIGIT_KEYS[d2], DIGIT_KEYS[d3], multKey, tolKey];
+
+      const mult = COLORS[multKey].mult;
+      const base = d1 * 100 + d2 * 10 + d3;
+      const ohms = base * mult;
+      const tol = COLORS[tolKey].tol;
+      const tolStr = `&plusmn;${tol}%`;
+      const b1N = COLORS[bands[0]].name, b2N = COLORS[bands[1]].name, b3N = COLORS[bands[2]].name;
+      const mN = COLORS[multKey].name, tN = COLORS[tolKey].name;
+
+      const altTol = pick([0.1, 0.25, 0.5, 1, 2, 5].filter((x) => x !== tol));
+      const d1Up = clampDigit(d1 + 1, 1), d1Dn = clampDigit(d1 - 1, 1);
+      const d2Up = clampDigit(d2 + 1, 0), d3Up = clampDigit(d3 + 1, 0);
+
+      return buildMC({
+        deck: 'r5',
+        badge: '5-BAND METAL FILM RESISTOR',
+        badgeCls: 'badge-res',
+        cat: '5-Band Resistor',
+        promptText: 'Read all 3 digit bands + multiplier + precision tolerance',
+        svg: renderResistorSVG(bands, 5),
+        bandKeys: bands,
+        correctOpt: {
+          html: `${fmtOhmsStr(ohms)} ${tolStr}`,
+          why: `Correct! ${b1N}(${d1})–${b2N}(${d2})–${b3N}(${d3}) = ${base}; ${mN} (${COLORS[multKey].multLbl}) → ${fmtOhmsStr(ohms)}; ${tN} = ±${tol}%.`
+        },
+        wrongOpts: shuffle([
+          {
+            html: `${fmtOhmsStr((d1Up * 100 + d2Up * 10 + d3) * mult)} ${tolStr}`,
+            why: `Bands 1 & 2 off by +1: ${d1Up}${d2Up}${d3} would start with ${colorOfDigit(d1Up)}–${colorOfDigit(d2Up)}, not ${b1N}–${b2N}.`
+          },
+          {
+            html: `${fmtOhmsStr((d1Dn * 100 + d2 * 10 + d3) * mult)} ${tolStr}`,
+            why: `Band 1 mismatch: 1st band is ${b1N} (${d1}), not ${colorOfDigit(d1Dn)} (${d1Dn}).`
+          },
+          {
+            html: `${fmtOhmsStr((d1 * 100 + d2Up * 10 + d3) * mult)} ${tolStr}`,
+            why: `Band 2 mismatch: 2nd band is ${b2N} (${d2}), not ${colorOfDigit(d2Up)} (${d2Up}).`
+          },
+          {
+            html: `${fmtOhmsStr((d1 * 100 + d2 * 10 + d3Up) * mult)} ${tolStr}`,
+            why: `Band 3 mismatch: 3rd band is ${b3N} (${d3}), not ${colorOfDigit(d3Up)} (${d3Up}).`
+          },
+          {
+            html: `${fmtOhmsStr(ohms * 10)} ${tolStr}`,
+            why: `Multiplier off by ×10: Band 4 is ${mN} (${COLORS[multKey].multLbl}), not one decade higher.`
+          },
+          {
+            html: `${fmtOhmsStr(ohms)} &plusmn;${altTol}%`,
+            why: `Wrong tolerance: Band 5 is ${tN} (±${tol}%), while ±${altTol}% is ${colorOfTol(altTol)}.`
+          }
+        ]),
+        summaryRule: `${bands.map((k) => COLORS[k].name).join(' – ')} → ${base} ${COLORS[multKey].multLbl} = ${fmtOhmsStr(ohms)} ±${tol}%.`
+      });
+    }
+
+    // 3. 6-Band Resistor with Full EngineeringA2Z Temp. Coefficient Table
+    function gen6BandResistor() {
+      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const d3 = pick([0, 2, 5, 7]);
+      const multKey = pick(['black', 'brown', 'red', 'orange']);
+      const tolKey = pick(['brown', 'red', 'green']);
+      const tcrKey = pick(['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet']);
+      const bands = [DIGIT_KEYS[d1], DIGIT_KEYS[d2], DIGIT_KEYS[d3], multKey, tolKey, tcrKey];
+
+      const mult = COLORS[multKey].mult;
+      const base = d1 * 100 + d2 * 10 + d3;
+      const ohms = base * mult;
+      const tol = COLORS[tolKey].tol;
+      const ppm = COLORS[tcrKey].tcr;
+      const allPpm = [5, 10, 15, 20, 25, 50, 100, 250].filter((x) => x !== ppm);
+      const altPpm1 = pick(allPpm);
+      const altPpm2 = pick(allPpm.filter((x) => x !== altPpm1));
+      const d1Up = clampDigit(d1 + 1, 1), d2Up = clampDigit(d2 + 1, 0);
+      const altTol = tol === 1 ? 2 : 1;
+
+      return buildMC({
+        deck: 'r6',
+        badge: '6-BAND RESISTOR (TCR)',
+        badgeCls: 'badge-res',
+        cat: '6-Band Resistor',
+        promptText: 'Read resistance, tolerance, AND 6th-band TCR (EngA2Z table)',
+        svg: renderResistorSVG(bands, 6),
+        bandKeys: bands,
+        correctOpt: {
+          html: `${fmtOhmsStr(ohms)} &plusmn;${tol}% (${ppm} ppm)`,
+          why: `Correct! ${base} ${COLORS[multKey].multLbl} = ${fmtOhmsStr(ohms)}; Band 5 ${COLORS[tolKey].name} = ±${tol}%; Band 6 ${COLORS[tcrKey].name} = ${ppm} ppm/°C.`
+        },
+        wrongOpts: shuffle([
+          {
+            html: `${fmtOhmsStr(ohms)} &plusmn;${tol}% (${altPpm1} ppm)`,
+            why: `Wrong 6th band TCR: ${COLORS[tcrKey].name} is ${ppm} ppm/°C; ${altPpm1} ppm/°C is ${colorOfTcr(altPpm1)}.`
+          },
+          {
+            html: `${fmtOhmsStr(ohms)} &plusmn;${tol}% (${altPpm2} ppm)`,
+            why: `Wrong 6th band TCR: ${COLORS[tcrKey].name} is ${ppm} ppm/°C; ${altPpm2} ppm/°C is ${colorOfTcr(altPpm2)}.`
+          },
+          {
+            html: `${fmtOhmsStr((d1Up * 100 + d2Up * 10 + d3) * mult)} &plusmn;${tol}% (${ppm} ppm)`,
+            why: `Digits shifted by +1: ${d1Up}${d2Up}${d3} would start with ${colorOfDigit(d1Up)}–${colorOfDigit(d2Up)}, not ${COLORS[bands[0]].name}–${COLORS[bands[1]].name}.`
+          },
+          {
+            html: `${fmtOhmsStr(ohms * 10)} &plusmn;${tol}% (${ppm} ppm)`,
+            why: `Multiplier off by ×10: Band 4 is ${COLORS[multKey].name} (${COLORS[multKey].multLbl}).`
+          },
+          {
+            html: `${fmtOhmsStr(ohms)} &plusmn;${altTol}% (${ppm} ppm)`,
+            why: `Wrong Band 5 tolerance: ${COLORS[tolKey].name} is ±${tol}%, while ±${altTol}% is ${colorOfTol(altTol)}.`
+          }
+        ]),
+        summaryRule: `${bands.map((k) => COLORS[k].name).join(' – ')} → ${fmtOhmsStr(ohms)} ±${tol}%, ${ppm} ppm/°C.`
+      });
+    }
+
+    // 4. SMD Chip Resistor (Matsusada + EngA2Z: 3-digit, 4-digit, R-decimal, L-milliohm!)
+    function genSMDResistor() {
+      const mode = pick(['3d', '4d', 'R', 'L']);
+      if (mode === '3d') {
+        const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+        const exp = pick([0, 1, 2, 3, 4, 5]);
+        const code = `${d1}${d2}${exp}`;
+        const base = d1 * 10 + d2;
+        const ohms = base * Math.pow(10, exp);
+        const ans = fmtOhmsStr(ohms);
+        return buildMC({
+          deck: 'smd',
+          badge: 'SMD CHIP RESISTOR (3-DIGIT)',
+          badgeCls: 'badge-res',
+          cat: 'SMD Chip R (R/L)',
+          promptText: 'Decode 3-digit chip resistor: AB × 10^C Ω',
+          svg: renderSMDResistorSVG(code, 'Matsusada / EngA2Z 3-Digit SMD Code'),
+          bandKeys: null,
+          correctOpt: {
+            html: ans,
+            why: `Correct! First two digits (${base}) × 10^${exp} Ω = ${ohms.toLocaleString()} Ω = ${ans}.`
+          },
+          wrongOpts: shuffle([
+            { html: fmtOhmsStr(ohms * 10), why: `Off by ×10: multiplier digit is ${exp} (10^${exp}), not ${exp + 1} (10^${exp + 1}).` },
+            { html: fmtOhmsStr(ohms / 10), why: `Off by ÷10: multiplier digit is ${exp} (10^${exp}), not ${Math.max(0, exp - 1)}.` },
+            { html: `${base}${exp} &Omega;`, why: `Common trap: the 3rd digit (${exp}) is the number of ZEROS (10^${exp}), not a literal third digit!` },
+            { html: fmtOhmsStr((base + 11) * Math.pow(10, exp)), why: `Wrong significant digits: marking begins with ${base}, not ${base + 11}.` }
+          ]),
+          summaryRule: `SMD ${code} = ${base} × 10^${exp} Ω = ${ans}.`
+        });
+      }
+      if (mode === '4d') {
+        const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8]);
+        const d2 = pick([0, 2, 3, 4, 7, 8]);
+        const d3 = pick([0, 2, 5]);
+        const exp = pick([0, 1, 2, 3]);
+        const code = `${d1}${d2}${d3}${exp}`;
+        const base = d1 * 100 + d2 * 10 + d3;
+        const ohms = base * Math.pow(10, exp);
+        const ans = fmtOhmsStr(ohms);
+        return buildMC({
+          deck: 'smd',
+          badge: 'SMD PRECISION RESISTOR (4-DIGIT)',
+          badgeCls: 'badge-res',
+          cat: 'SMD Chip R (R/L)',
+          promptText: 'Decode 4-digit chip resistor: ABC × 10^D Ω',
+          svg: renderSMDResistorSVG(code, 'Matsusada / EngA2Z 4-Digit SMD Code'),
+          bandKeys: null,
+          correctOpt: {
+            html: ans,
+            why: `Correct! 4-digit code uses 3 digits (${base}) × 10^${exp} Ω = ${ohms.toLocaleString()} Ω = ${ans}.`
+          },
+          wrongOpts: shuffle([
+            { html: fmtOhmsStr(ohms * 10), why: `Off by ×10: 4th digit is ${exp} (10^${exp}), not ${exp + 1}.` },
+            { html: fmtOhmsStr(ohms / 10), why: `Off by ÷10: 4th digit is ${exp} (10^${exp}), so add ${exp} zero(s) to ${base}.` },
+            { html: fmtOhmsStr((base + 10) * Math.pow(10, exp)), why: `Middle digit mismatch: marking reads ${base}, not ${base + 10}.` },
+            { html: `${code} &Omega;`, why: `The 4th digit (${exp}) is a power-of-10 multiplier, not a literal 4th digit.` }
+          ]),
+          summaryRule: `4-digit SMD ${code} = ${base} × 10^${exp} Ω = ${ans}.`
+        });
+      }
+      if (mode === 'R') {
+        const rCases = [
+          { code: 'R047', ans: '0.047 &Omega; (47 m&Omega;)', w: [
+            { html: '0.47 &Omega; (470 m&Omega;)', why: 'Missed the zero after R: R047 = 0.047 Ω (R47 would be 0.47 Ω).' },
+            { html: '4.7 &Omega;', why: 'R at the front means 0.xxx Ω; 4.7 Ω is written 4R7.' },
+            { html: '47 &Omega;', why: 'R is a decimal point, not a multiplier — R047 is 0.047 Ω.' }
+          ]},
+          { code: '4R7', ans: '4.7 &Omega;', w: [
+            { html: '0.47 &Omega;', why: '4 sits before R, so 4R7 = 4.7 Ω (0.47 Ω is R47).' },
+            { html: '47 &Omega;', why: 'R acts as the decimal point between 4 and 7 (47 Ω is 47R or 470).' },
+            { html: '4.7 k&Omega;', why: 'R means Ohms (Ω), not kΩ (4.7 kΩ would be 4K7 or 472).' }
+          ]},
+          { code: 'R22', ans: '0.22 &Omega;', w: [
+            { html: '2.2 &Omega;', why: 'R leads the digits → 0.22 Ω (2.2 Ω is 2R2).' },
+            { html: '0.022 &Omega;', why: 'There is no zero after R — R22 = 0.22 Ω (R022 would be 0.022 Ω).' },
+            { html: '22 &Omega;', why: 'R replaces the decimal point → 0.22 Ω, not 22 Ω.' }
+          ]},
+          { code: '6R8', ans: '6.8 &Omega;', w: [
+            { html: '0.68 &Omega;', why: '6 precedes R → 6.8 Ω (0.68 Ω is R68).' },
+            { html: '68 &Omega;', why: 'R is the decimal point → 6.8 Ω (68 Ω is 68R).' },
+            { html: '6.8 k&Omega;', why: 'R denotes Ohms, not kilohms.' }
+          ]}
+        ];
+        const c = pick(rCases);
+        return buildMC({
+          deck: 'smd',
+          badge: 'SMD R-NOTATION RESISTOR',
+          badgeCls: 'badge-res',
+          cat: 'SMD Chip R (R/L)',
+          promptText: 'Matsusada R-Notation: replace "R" with the decimal point in Ohms',
+          svg: renderSMDResistorSVG(c.code, 'Matsusada R-Notation (R = Decimal in Ω)'),
+          bandKeys: null,
+          correctOpt: { html: c.ans, why: `Correct! Replace R with "." in Ohms: ${c.code} → ${c.ans}.` },
+          wrongOpts: shuffle(c.w),
+          summaryRule: `R-notation ${c.code} → replace R with decimal in Ω → ${c.ans}.`
+        });
+      }
+      // Matsusada L-notation (milliohms: L = decimal point of mΩ!)
+      const lCases = [
+        { code: '10L0', ans: '10 m&Omega; (0.01 &Omega;)', w: [
+          { html: '10 &Omega;', why: 'L means milliohms (mΩ), NOT Ohms! (10 Ω would be 10R0.)' },
+          { html: '100 m&Omega; (0.1 &Omega;)', why: 'Decimal sits at L: 10L0 = 10.0 mΩ, not 100 mΩ.' },
+          { html: '1 m&Omega; (0.001 &Omega;)', why: 'Decimal sits at L: 10L0 = 10.0 mΩ (1L00 would be 1 mΩ).' }
+        ]},
+        { code: '4L70', ans: '4.7 m&Omega; (0.0047 &Omega;)', w: [
+          { html: '4.7 &Omega;', why: 'L marks milliohms (mΩ), not Ohms! (4.7 Ω is 4R7.)' },
+          { html: '47 m&Omega; (0.047 &Omega;)', why: 'L sits between 4 and 7 → 4.70 mΩ (47 mΩ is 47L0 or R047).' },
+          { html: '0.47 m&Omega;', why: '4 is before L → 4.70 mΩ, not 0.47 mΩ.' }
+        ]},
+        { code: '25L0', ans: '25 m&Omega; (0.025 &Omega;)', w: [
+          { html: '25 &Omega;', why: 'L marks decimal point in mΩ (milliohms), not Ω!' },
+          { html: '2.5 m&Omega;', why: '25 sits before L → 25.0 mΩ (2.5 mΩ would be 2L50).' },
+          { html: '250 m&Omega;', why: 'Decimal sits right at L → 25.0 mΩ, not 250 mΩ.' }
+        ]},
+        { code: '5L00', ans: '5 m&Omega; (0.005 &Omega;)', w: [
+          { html: '5 &Omega;', why: 'L denotes milliohms (mΩ), not Ohms (5R00 = 5 Ω).' },
+          { html: '50 m&Omega;', why: '5 precedes L → 5.00 mΩ, not 50 mΩ.' },
+          { html: '0.5 m&Omega;', why: '5 is before L → 5.00 mΩ (L500 would be 0.5 mΩ).' }
+        ]}
+      ];
+      const c = pick(lCases);
+      return buildMC({
+        deck: 'smd',
+        badge: 'SMD L-NOTATION (MILLIOHMS)',
+        badgeCls: 'badge-res',
+        cat: 'SMD Chip R (R/L)',
+        promptText: 'Matsusada L-Notation: replace "L" with the decimal point in mΩ!',
+        svg: renderSMDResistorSVG(c.code, 'Matsusada L-Notation (L = Decimal in mΩ)'),
+        bandKeys: null,
+        correctOpt: { html: c.ans, why: `Correct! Replace L with "." in milliohms (mΩ): ${c.code} → ${c.ans}.` },
+        wrongOpts: shuffle(c.w),
+        summaryRule: `L-notation ${c.code} → replace L with decimal in mΩ → ${c.ans}.`
+      });
+    }
+
+    // 5. 3-Band & 4-Band Color-Coded Capacitor (Exact EngineeringA2Z Capacitor Table!)
+    function genColorBandCap() {
+      const is4 = Math.random() < 0.65;
+      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      // Exact EngA2Z Capacitor Multiplier choices: Black..Blue, Gold, Silver (omits Violet, Gray, White!)
+      const multKey = pick(['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'gold', 'silver']);
+      const tolKey = pick(['brown', 'red', 'green', 'gold', 'silver']); // EngA2Z exact cap tolerance bands
+      const bands = is4 ? [DIGIT_KEYS[d1], DIGIT_KEYS[d2], multKey, tolKey] : [DIGIT_KEYS[d1], DIGIT_KEYS[d2], multKey];
+
+      const base = d1 * 10 + d2;
+      const mult = COLORS[multKey].mult;
+      const pf = base * mult;
+      const tol = COLORS[tolKey].capTol;
+      const tolSuffix = is4 ? ` &plusmn;${tol}%` : '';
+      const ans = `${fmtCapStr(pf)}${tolSuffix}`;
+
+      const d1Up = clampDigit(d1 + 1, 1), d2Up = clampDigit(d2 + 1, 0);
+      const d1Dn = clampDigit(d1 - 1, 1), d2Dn = clampDigit(d2 - 1, 0);
+      const altTol = pick([1, 2, 5, 10].filter((x) => x !== tol));
+
+      const wrongOpts = [
+        {
+          html: `${fmtCapStr((d1Up * 10 + d2Up) * mult)}${tolSuffix}`,
+          why: `Digits shifted +1: ${d1Up}${d2Up} would be ${colorOfDigit(d1Up)}–${colorOfDigit(d2Up)}, not ${COLORS[bands[0]].name}–${COLORS[bands[1]].name}.`
+        },
+        {
+          html: `${fmtCapStr((d1Dn * 10 + d2Dn) * mult)}${tolSuffix}`,
+          why: `Digits shifted −1: ${d1Dn}${d2Dn} would be ${colorOfDigit(d1Dn)}–${colorOfDigit(d2Dn)}, not ${COLORS[bands[0]].name}–${COLORS[bands[1]].name}.`
+        },
+        {
+          html: `${fmtCapStr(pf * 10)}${tolSuffix}`,
+          why: `Multiplier off by ×10: Band 3 is ${COLORS[multKey].name} (${COLORS[multKey].multLbl} pF).`
+        },
+        {
+          html: `${fmtCapStr(pf / 10)}${tolSuffix}`,
+          why: `Multiplier off by ÷10: Band 3 is ${COLORS[multKey].name} (${COLORS[multKey].multLbl} pF).`
+        }
+      ];
+      if (is4) {
+        wrongOpts.push({
+          html: `${fmtCapStr(pf)} &plusmn;${altTol}%`,
+          why: `Wrong Band 4 cap tolerance: ${COLORS[tolKey].name} is ±${tol}% (in EngA2Z cap table, ±${altTol}% is ${colorOfTol(altTol, true)}).`
+        });
+      }
+
+      return buildMC({
+        deck: 'ccap',
+        badge: is4 ? '4-BAND COLOR CAPACITOR' : '3-BAND COLOR CAPACITOR',
+        badgeCls: 'badge-cap',
+        cat: '3/4-Band Color Cap',
+        promptText: `EngA2Z ${is4 ? '4-Band' : '3-Band'} Color Capacitor (base unit = pF)`,
+        svg: renderColorCapSVG(bands),
+        bandKeys: bands,
+        correctOpt: {
+          html: ans,
+          why: `Correct! ${COLORS[bands[0]].name}(${d1})–${COLORS[bands[1]].name}(${d2}) = ${base}; ${COLORS[multKey].name} (${COLORS[multKey].multLbl}) → ${cleanNum(pf)} pF = ${fmtCapStr(pf)}${is4 ? `; ${COLORS[tolKey].name} = ±${tol}%` : ''}.`
+        },
+        wrongOpts: shuffle(wrongOpts),
+        summaryRule: `${bands.map((k) => COLORS[k].name).join(' – ')} → ${base} × ${mult} pF = ${ans}.`
+      });
+    }
+
+    // 6. Ceramic / Film 3-Digit Capacitor Code (Matsusada Table: 100..106, 471, etc.)
+    function genCeramic3Digit() {
+      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8]);
+      const d2 = pick([0, 2, 3, 5, 6, 7, 8]);
+      const exp = pick([0, 1, 2, 3, 4, 5, 6]);
+      const code = `${d1}${d2}${exp}`;
+      const base = d1 * 10 + d2;
+      const pf = base * Math.pow(10, exp);
+      const ans = fmtCapStr(pf);
+
+      return buildMC({
+        deck: 'cer',
+        badge: '3-DIGIT CAPACITOR (pF)',
+        badgeCls: 'badge-cap',
+        cat: '3-Digit Cap (pF)',
+        promptText: 'Matsusada 3-digit ceramic/film code: AB × 10^C pF',
+        svg: renderCeramicCapSVG(code, 'pF Code'),
+        bandKeys: null,
+        correctOpt: {
+          html: ans,
+          why: `Correct! ${code} = ${base} × 10^${exp} pF = ${pf.toLocaleString()} pF = ${ans}.`
+        },
+        wrongOpts: shuffle([
+          { html: fmtCapStr(pf * 10), why: `Off by ×10: 3rd digit is ${exp} (10^${exp} pF), not ${exp + 1}.` },
+          { html: fmtCapStr(pf / 10), why: `Off by ÷10: 3rd digit is ${exp} (10^${exp} pF), not ${Math.max(0, exp - 1)}.` },
+          { html: fmtCapStr((base + 11) * Math.pow(10, exp)), why: `Wrong first two digits: marking starts with ${base}, not ${base + 11}.` },
+          { html: `${code} pF`, why: `The 3rd digit (${exp}) is the power of 10 (zeros), not a literal 3rd digit!` }
+        ]),
+        summaryRule: `${code} = ${base} × 10^${exp} pF = ${ans}.`
+      });
+    }
+
+    // 7. Matsusada Alphabetic Rated Voltage Code (e.g. 0E = 2.5V, 1H = 50V, 2A = 100V)
+    function genVoltageCode() {
+      const idx = Math.floor(Math.random() * VOLT_CODES.length);
+      const item = VOLT_CODES[idx];
+      const capCode = pick(['102', '103', '104', '223', '473', '474']);
+      const ans = `${item.v} V`;
+
+      // Pick 3 close neighbor voltages from Matsusada's table!
+      const neighbors = VOLT_CODES
+        .filter((x) => x.code !== item.code)
+        .sort((a, b) => Math.abs(Math.log10(a.v) - Math.log10(item.v)) - Math.abs(Math.log10(b.v) - Math.log10(item.v)))
+        .slice(0, 5);
+
+      return buildMC({
+        deck: 'vcode',
+        badge: 'RATED VOLTAGE CODE',
+        badgeCls: 'badge-cap',
+        cat: 'Voltage Code',
+        promptText: `Matsusada Rated Voltage Table: decode voltage code "${item.code}"`,
+        svg: renderFilmCapVoltageSVG(item.code, capCode),
+        bandKeys: null,
+        correctOpt: {
+          html: ans,
+          why: `Correct! Prefix ${item.pre} × Letter ${item.letBase} = ${item.v} V.`
+        },
+        wrongOpts: shuffle(neighbors).slice(0, 3).map((n) => ({
+          html: `${n.v} V`,
+          why: `${n.v} V is code "${n.code}" (${n.pre} × ${n.letBase}), whereas "${item.code}" is ${item.v} V.`
+        })),
+        summaryRule: `Voltage code ${item.code} = ${item.pre} × ${item.letBase} = ${item.v} V.`
+      });
+    }
+
+    // 8. Matsusada Aluminum Electrolytic vs Tantalum Polarity & Conversion
+    function genPolarityCap() {
+      const isTantalum = Math.random() < 0.45;
+      const uf = pick([1, 2.2, 4.7, 10, 22, 47, 100, 220, 470]);
+      const volt = pick([10, 16, 25, 35, 50]);
+      const valLabel = `${uf} µF`;
+      const voltLabel = `${volt}V`;
+
+      if (isTantalum) {
+        return buildMC({
+          deck: 'pol',
+          badge: 'TANTALUM CAPACITOR (POLARITY!)',
+          badgeCls: 'badge-cap',
+          cat: 'Electrolytic & Tantalum',
+          promptText: 'Matsusada Polarity Trap: identify the white stripe side + capacitance in nF',
+          svg: renderTantalumCapSVG(valLabel, voltLabel),
+          bandKeys: null,
+          correctOpt: {
+            html: `Stripe = POSITIVE (+), ${cleanNum(uf * 1000)} nF, ${volt}V`,
+            why: `Correct! On Tantalum capacitors, the white band & longer lead mark the POSITIVE (+) side (opposite of aluminum electrolytics!), and ${uf} µF × 1000 = ${cleanNum(uf * 1000)} nF.`
+          },
+          wrongOpts: shuffle([
+            {
+              html: `Stripe = NEGATIVE (&minus;), ${cleanNum(uf * 1000)} nF, ${volt}V`,
+              why: `Classic polarity trap! Aluminum electrolytics stripe the negative (−) side, but Tantalum capacitors stripe the POSITIVE (+) side!`
+            },
+            {
+              html: `Stripe = POSITIVE (+), ${cleanNum(uf * 100)} nF, ${volt}V`,
+              why: `Unit conversion off by ÷10: 1 µF = 1,000 nF, so ${uf} µF = ${cleanNum(uf * 1000)} nF.`
+            },
+            {
+              html: `Stripe = POSITIVE (+), ${cleanNum(uf * 10000)} nF, ${volt}V`,
+              why: `Unit conversion off by ×10: multiply µF by 1,000 (not 10,000) to get nF.`
+            }
+          ]),
+          summaryRule: `Tantalum: white stripe + longer lead = POSITIVE (+); ${uf} µF = ${cleanNum(uf * 1000)} nF, ${volt}V.`
+        });
+      }
+
+      const askMF = uf >= 100;
+      const convVal = askMF ? cleanNum(uf / 1000) : cleanNum(uf * 1000);
+      const convUnit = askMF ? 'mF' : 'nF';
+      const alt10 = askMF ? cleanNum(uf / 100) : cleanNum(uf * 100);
+      const altDiv10 = askMF ? cleanNum(uf / 10000) : cleanNum(uf * 10000);
+
+      return buildMC({
+        deck: 'pol',
+        badge: 'ALUMINUM ELECTROLYTIC CAP',
+        badgeCls: 'badge-cap',
+        cat: 'Electrolytic & Tantalum',
+        promptText: `Identify the striped side polarity & convert ${uf} µF to ${convUnit}`,
+        svg: renderElectrolyticCapSVG(valLabel, voltLabel),
+        bandKeys: null,
+        correctOpt: {
+          html: `Stripe = NEGATIVE (&minus;), ${convVal} ${convUnit}, ${volt}V`,
+          why: `Correct! Aluminum electrolytic stripe + shorter lead ALWAYS mark NEGATIVE (−), and ${uf} µF ${askMF ? '÷ 1000' : '× 1000'} = ${convVal} ${convUnit}.`
+        },
+        wrongOpts: shuffle([
+          {
+            html: `Stripe = POSITIVE (+), ${convVal} ${convUnit}, ${volt}V`,
+            why: `Polarity reversed! On aluminum electrolytics, the silver stripe with "−" signs marks the NEGATIVE (−) cathode (only Tantalum stripes +).`
+          },
+          {
+            html: `Stripe = NEGATIVE (&minus;), ${alt10} ${convUnit}, ${volt}V`,
+            why: `Off by a factor of 10: 1 mF = 1,000 µF and 1 µF = 1,000 nF → exact value is ${convVal} ${convUnit}.`
+          },
+          {
+            html: `Stripe = NEGATIVE (&minus;), ${altDiv10} ${convUnit}, ${volt}V`,
+            why: `Off by a factor of 10: shift decimal by 3 places (×1000 or ÷1000) → ${convVal} ${convUnit}.`
+          }
+        ]),
+        summaryRule: `Aluminum Electrolytic: stripe + shorter lead = NEGATIVE (−); ${uf} µF = ${convVal} ${convUnit}, ${volt}V.`
+      });
+    }
+
+    const GENERATORS = [
+      gen4BandResistor,
+      gen5BandResistor,
+      gen6BandResistor,
+      genSMDResistor,
+      genColorBandCap,
+      genCeramic3Digit,
+      genVoltageCode,
+      genPolarityCap
+    ];
+
+    // ==================== GAME STATE ====================
+    const state = {
+      deck: 'mixed',
+      pace: 'blitz60',
+      showBandLabels: false,
+      running: false,
+      locked: false,
+      qNum: 0,
+      correct: 0,
+      total: 0,
+      streak: 0,
+      bestStreak: 0,
+      startTime: 0,
+      timeLeft: 60,
+      maxTime: 60,
+      timerId: null,
+      autoNextId: null,
+      currentQ: null,
+      catStats: {},
+      missed: [],
+      redrillQueue: null
+    };
+
+    function generateNextQuestion() {
+      if (state.redrillQueue && state.redrillQueue.length > 0) {
+        const q = state.redrillQueue.shift();
+        const opts = shuffle(q.options);
+        return { ...q, options: opts, correctIdx: opts.findIndex((x) => x.isCorrect) };
+      }
+      const mapByDeck = {
+        r4: [gen4BandResistor],
+        r5: [gen5BandResistor],
+        r6: [gen6BandResistor],
+        smd: [genSMDResistor],
+        ccap: [genColorBandCap],
+        cer: [genCeramic3Digit],
+        vcode: [genVoltageCode],
+        pol: [genPolarityCap],
+        mixed: GENERATORS
+      };
+      const pool = mapByDeck[state.deck] || GENERATORS;
+      for (let tries = 0; tries < 30; tries++) {
+        const q = pick(pool)();
+        if (state.currentQ && q.ansHtml === state.currentQ.ansHtml && q.deck === state.currentQ.deck) continue;
+        return q;
+      }
+      return pick(pool)();
+    }
+
+    function renderBandLabels() {
+      const strip = document.getElementById('band-label-strip');
+      const q = state.currentQ;
+      if (!q || !q.bandKeys || !state.showBandLabels) {
+        strip.classList.add('hidden');
+        strip.innerHTML = '';
+        return;
+      }
+      strip.classList.remove('hidden');
+      strip.innerHTML = q.bandKeys.map((k, idx) => {
+        const c = COLORS[k];
+        return `<span class="stat-card py-0.5 px-2 text-xs font-semibold"><span class="swatch-dot" style="background:${c.hex};"></span>B${idx + 1}: ${c.name}</span>`;
+      }).join('');
+    }
+
+    function updateHUD() {
+      document.getElementById('hud-score').textContent = `${state.correct} / ${state.total}`;
+      document.getElementById('hud-streak').innerHTML = `${state.streak} <span class="text-xs font-normal text-[var(--muted-foreground)]">(best ${state.bestStreak})</span>`;
+      document.getElementById('hud-acc').textContent = state.total === 0 ? '—' : `${Math.round((state.correct / state.total) * 100)}%`;
+      const elapsed = state.startTime ? (Date.now() - state.startTime) / 1000 : 0;
+      document.getElementById('hud-pace').textContent = state.total === 0 ? '—' : `${(elapsed / state.total).toFixed(1)}s/item`;
+    }
+
+    function updateTimerUI() {
+      const el = document.getElementById('hud-timer');
+      const fill = document.getElementById('timer-fill');
+      if (state.pace === 'blitz60' || state.pace === 'blitz120') {
+        el.textContent = `${Math.max(0, state.timeLeft).toFixed(1)}s`;
+        const pct = Math.max(0, (state.timeLeft / state.maxTime) * 100);
+        fill.style.width = `${pct}%`;
+        fill.style.backgroundColor = pct < 20 ? 'var(--error)' : pct < 45 ? 'var(--warning)' : 'var(--primary)';
+      } else if (state.pace === 'run20') {
+        const elapsed = state.startTime ? (Date.now() - state.startTime) / 1000 : 0;
+        el.textContent = `${elapsed.toFixed(1)}s`;
+        const target = state.redrillQueue ? state.total + state.redrillQueue.length + (state.locked ? 0 : 1) : 20;
+        fill.style.width = `${Math.min(100, (state.total / Math.max(1, target)) * 100)}%`;
+        fill.style.backgroundColor = 'var(--success)';
+      } else {
+        const elapsed = state.startTime ? (Date.now() - state.startTime) / 1000 : 0;
+        el.textContent = `${elapsed.toFixed(0)}s`;
+        fill.style.width = '100%';
+        fill.style.backgroundColor = 'var(--primary)';
+      }
+    }
+
+    function renderQuestion() {
+      clearTimeout(state.autoNextId);
+      if (state.redrillQueue && state.redrillQueue.length === 0 && state.total > 0) {
+        finishSession();
+        return;
+      }
+      state.locked = false;
+      state.qNum += 1;
+      const q = generateNextQuestion();
+      state.currentQ = q;
+
+      const badge = document.getElementById('q-type-badge');
+      badge.textContent = q.badge;
+      badge.className = q.badgeCls;
+      document.getElementById('q-prompt-text').textContent = q.promptText;
+      document.getElementById('q-counter').textContent = state.redrillQueue !== null
+        ? `Missed Review (${state.qNum})`
+        : state.pace === 'run20' ? `Item ${state.qNum} / 20` : `Item #${state.qNum}`;
+
+      document.getElementById('svg-stage').innerHTML = q.svg;
+      renderBandLabels();
+
+      const grid = document.getElementById('choices-grid');
+      grid.innerHTML = '';
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.dataset.idx = idx;
+        btn.innerHTML = `<span class="kbd-tag">${idx + 1}</span><span class="mono-num text-sm sm:text-base font-bold">${opt.html}</span>`;
+        btn.addEventListener('click', () => handleChoice(idx));
+        grid.appendChild(btn);
+      });
+
+      document.getElementById('feedback-bar').classList.add('hidden');
+      updateHUD();
+    }
+
+    function handleChoice(idx) {
+      if (!state.running || state.locked) return;
+      state.locked = true;
+      const q = state.currentQ;
+      const isCorrect = idx === q.correctIdx;
+      state.total += 1;
+
+      if (!state.catStats[q.cat]) state.catStats[q.cat] = { c: 0, t: 0 };
+      state.catStats[q.cat].t += 1;
+
+      const btns = document.querySelectorAll('#choices-grid .choice-btn');
+      btns.forEach((b, i) => {
+        b.disabled = true;
+        if (i === q.correctIdx) b.classList.add('is-correct');
+        else if (i === idx && !isCorrect) b.classList.add('is-wrong');
+      });
+
+      const fb = document.getElementById('feedback-bar');
+      const fbTitle = document.getElementById('fb-title');
+      const fbRule = document.getElementById('fb-rule');
+      const fbPerChoice = document.getElementById('fb-per-choice');
+
+      if (isCorrect) {
+        state.correct += 1;
+        state.streak += 1;
+        if (state.streak > state.bestStreak) state.bestStreak = state.streak;
+        state.catStats[q.cat].c += 1;
+        fb.style.borderColor = 'var(--success)';
+        fb.style.backgroundColor = 'color-mix(in srgb, var(--success) 7%, var(--card))';
+        fbTitle.style.color = 'var(--success)';
+        fbTitle.textContent = state.streak >= 5 ? `Spot On! ${state.streak} Streak!` : 'Correct!';
+      } else {
+        state.streak = 0;
+        state.missed.push(q);
+        fb.style.borderColor = 'var(--error)';
+        fb.style.backgroundColor = 'color-mix(in srgb, var(--error) 7%, var(--card))';
+        fbTitle.style.color = 'var(--error)';
+        fbTitle.textContent = 'Missed — Review Every Option Below:';
+      }
+      fbRule.innerHTML = q.summaryRule;
+
+      // Render tailored explanation for EVERY single answer choice!
+      fbPerChoice.innerHTML = q.options.map((opt, i) => {
+        const cls = opt.isCorrect
+          ? 'exp-row exp-ok'
+          : (i === idx ? 'exp-row exp-picked-wrong' : 'exp-row');
+        const icon = opt.isCorrect
+          ? `<span style="color:var(--success);font-weight:700;">&#10004; Option ${i + 1} (${opt.html})</span>`
+          : `<span style="color:${i === idx ? 'var(--error)' : 'var(--muted-foreground)'};font-weight:700;">&#10008; Option ${i + 1} (${opt.html})${i === idx ? ' — Your Pick' : ''}</span>`;
+        return `<div class="${cls}"><div>${icon}</div><div class="text-[var(--foreground)] mt-0.5">${opt.why}</div></div>`;
+      }).join('');
+
+      fb.classList.remove('hidden');
+
+      updateHUD();
+      updateTimerUI();
+
+      const doneRun20 = state.pace === 'run20' && state.redrillQueue === null && state.total >= 20;
+      const doneRedrill = state.redrillQueue !== null && state.redrillQueue.length === 0;
+
+      if (doneRun20 || doneRedrill) {
+        state.autoNextId = setTimeout(finishSession, isCorrect ? 600 : 1800);
+      } else if (isCorrect && document.getElementById('chk-auto').checked) {
+        state.autoNextId = setTimeout(renderQuestion, 420);
+      }
+    }
+
+    function finishSession() {
+      clearInterval(state.timerId);
+      clearTimeout(state.autoNextId);
+      state.running = false;
+      document.getElementById('drill-stage').classList.add('hidden');
+      document.getElementById('summary-panel').classList.remove('hidden');
+
+      const elapsed = Math.max(0.1, (Date.now() - state.startTime) / 1000);
+      const acc = state.total === 0 ? 0 : Math.round((state.correct / state.total) * 100);
+      const pace = state.total === 0 ? '—' : `${(elapsed / state.total).toFixed(2)}s`;
+
+      document.getElementById('sum-headline').textContent =
+        acc >= 90 && state.total >= 15 ? 'Lab-Bench Reflexes!' :
+        acc >= 75 ? 'Solid Speed Run!' : 'Good Warmup — Re-Drill Your Misses!';
+
+      document.getElementById('sum-stats').innerHTML = `
+        <div class="stat-card"><div class="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">Correct</div><div class="text-xl font-bold text-[var(--success)]">${state.correct} / ${state.total}</div></div>
+        <div class="stat-card"><div class="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">Accuracy</div><div class="text-xl font-bold">${acc}%</div></div>
+        <div class="stat-card"><div class="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">Best Streak</div><div class="text-xl font-bold text-[var(--primary)]">${state.bestStreak}</div></div>
+        <div class="stat-card"><div class="text-[10px] uppercase font-bold text-[var(--muted-foreground)]">Avg Pace</div><div class="text-xl font-bold">${pace}</div></div>
+      `;
+
+      const catList = document.getElementById('sum-cat-list');
+      catList.innerHTML = '';
+      Object.entries(state.catStats).forEach(([cat, st]) => {
+        const p = Math.round((st.c / st.t) * 100);
+        const col = p >= 85 ? 'var(--success)' : p >= 60 ? 'var(--warning)' : 'var(--error)';
+        catList.innerHTML += `<div class="stat-card flex justify-between items-center"><span class="font-semibold">${cat}</span><span style="color:${col}; font-weight:700;">${st.c}/${st.t} (${p}%)</span></div>`;
+      });
+
+      const missedWrap = document.getElementById('sum-missed-wrap');
+      const missedList = document.getElementById('sum-missed-list');
+      const redrillBtn = document.getElementById('btn-redrill-missed');
+      if (state.missed.length > 0) {
+        missedWrap.classList.remove('hidden');
+        redrillBtn.classList.remove('hidden');
+        redrillBtn.textContent = `Re-Drill ${state.missed.length} Missed`;
+        missedList.innerHTML = state.missed.map((m) => `
+          <div class="stat-card space-y-1 text-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 font-semibold mono-num">
+              <span>${m.cat}</span>
+              <span style="color:var(--success);">&rarr; ${m.ansHtml}</span>
+            </div>
+            <div class="text-[var(--muted-foreground)]">${m.summaryRule}</div>
+          </div>
+        `).join('');
+      } else {
+        missedWrap.classList.add('hidden');
+        redrillBtn.classList.add('hidden');
+      }
+    }
+
+    function startSession(redrillList = null) {
+      clearInterval(state.timerId);
+      clearTimeout(state.autoNextId);
+      state.running = true;
+      state.locked = false;
+      state.qNum = 0;
+      state.correct = 0;
+      state.total = 0;
+      state.streak = 0;
+      state.bestStreak = 0;
+      state.catStats = {};
+      state.missed = [];
+      state.redrillQueue = redrillList ? redrillList.slice() : null;
+      state.startTime = Date.now();
+      state.maxTime = state.pace === 'blitz120' ? 120 : 60;
+      state.timeLeft = state.maxTime;
+
+      document.getElementById('summary-panel').classList.add('hidden');
+      document.getElementById('drill-stage').classList.remove('hidden');
+
+      state.timerId = setInterval(() => {
+        if (!state.running) return;
+        if ((state.pace === 'blitz60' || state.pace === 'blitz120') && state.redrillQueue === null) {
+          state.timeLeft = state.maxTime - (Date.now() - state.startTime) / 1000;
+          if (state.timeLeft <= 0) {
+            state.timeLeft = 0;
+            updateTimerUI();
+            finishSession();
+            return;
+          }
+        }
+        updateTimerUI();
+      }, 100);
+
+      updateTimerUI();
+      renderQuestion();
+    }
+
+    // ==================== CONTROLS & HOTKEYS ====================
+    document.querySelectorAll('#deck-group .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#deck-group .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.deck = btn.dataset.deck;
+        startSession();
+      });
+    });
+
+    document.querySelectorAll('#pace-group .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#pace-group .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.pace = btn.dataset.pace;
+        startSession();
+      });
+    });
+
+    const toggleLabels = () => {
+      state.showBandLabels = !state.showBandLabels;
+      const btn = document.getElementById('btn-labels');
+      btn.textContent = `Band Names (C): ${state.showBandLabels ? 'ON' : 'OFF'}`;
+      btn.classList.toggle('active', state.showBandLabels);
+      renderBandLabels();
+    };
+    const toggleCheat = () => document.getElementById('cheat-sheet').classList.toggle('hidden');
+
+    document.getElementById('btn-labels').addEventListener('click', toggleLabels);
+    document.getElementById('btn-cheat').addEventListener('click', toggleCheat);
+    document.getElementById('btn-cheat-close').addEventListener('click', toggleCheat);
+    document.getElementById('btn-restart').addEventListener('click', () => startSession());
+    document.getElementById('btn-play-again').addEventListener('click', () => startSession());
+    document.getElementById('btn-redrill-missed').addEventListener('click', () => {
+      if (state.missed.length > 0) startSession(state.missed);
+    });
+    document.getElementById('btn-next').addEventListener('click', () => {
+      if (state.running && state.locked) renderQuestion();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      const k = e.key.toLowerCase();
+      if (k === '1' || k === '2' || k === '3' || k === '4') {
+        handleChoice(parseInt(k, 10) - 1);
+      } else if (k === ' ' || k === 'enter') {
+        if (state.running && state.locked) {
+          e.preventDefault();
+          renderQuestion();
+        }
+      } else if (k === 'h') {
+        toggleCheat();
+      } else if (k === 'c') {
+        toggleLabels();
+      } else if (k === 'r') {
+        startSession();
+      }
+    });
+
+        document.getElementById('btn-theme').addEventListener('click', () => {
+      const root = document.documentElement;
+      const isDark = root.dataset.theme === 'dark' || (!root.dataset.theme && window.matchMedia('(prefers-color-scheme: dark)').matches);
+      root.dataset.theme = isDark ? 'light' : 'dark';
+    });
+
+    // Launch immediately!
+    startSession();
+  </script>
+</body>
+</html>
