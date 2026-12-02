@@ -224,33 +224,44 @@
         </div>
       </div>
 
-      <!-- Mode & Pace Selectors -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2.5 border-t border-[var(--border)]">
-        <div class="space-y-1.5">
+      <!-- Mode, Difficulty & Pace Selectors -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2.5 border-t border-[var(--border)]">
+        <div class="space-y-1.5 md:col-span-2">
           <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Component Deck</div>
           <div class="flex flex-wrap gap-1.5" id="deck-group">
             <button class="pill-btn active" data-deck="mixed">Mixed (All 8)</button>
             <button class="pill-btn" data-deck="r4">4-Band R</button>
             <button class="pill-btn" data-deck="r5">5-Band R</button>
             <button class="pill-btn" data-deck="r6">6-Band R (PPM)</button>
-            <button class="pill-btn" data-deck="smd">SMD Chip R (R/L)</button>
+            <button class="pill-btn" data-deck="smd">SMD Chip R (R/L/EIA)</button>
             <button class="pill-btn" data-deck="ccap">3/4-Band Color Cap</button>
             <button class="pill-btn" data-deck="cer">3-Digit Cap (pF)</button>
             <button class="pill-btn" data-deck="vcode">Voltage Code</button>
             <button class="pill-btn" data-deck="pol">Electrolytic &amp; Tantalum</button>
           </div>
         </div>
-        <div class="space-y-1.5">
-          <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Pace &amp; Flow</div>
-          <div class="flex flex-wrap items-center gap-1.5" id="pace-group">
-            <button class="pill-btn active" data-pace="blitz60">60s Blitz</button>
-            <button class="pill-btn" data-pace="blitz120">120s Marathon</button>
-            <button class="pill-btn" data-pace="run15">15-Item Sprint</button>
-            <button class="pill-btn" data-pace="endless">Endless</button>
-            <label class="inline-flex items-center gap-1.5 text-xs ml-1 cursor-pointer select-none" title="Auto-advance when every box is correct">
-              <input id="chk-auto" type="checkbox" class="accent-[var(--primary)]" />
-              <span>Auto-Next</span>
-            </label>
+        <div class="space-y-2">
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Difficulty</div>
+            <div class="flex flex-wrap gap-1.5" id="diff-group">
+              <button class="pill-btn" data-diff="easy">Easy</button>
+              <button class="pill-btn active" data-diff="normal">Normal</button>
+              <button class="pill-btn" data-diff="hard">Hard</button>
+              <button class="pill-btn" data-diff="expert">Expert</button>
+            </div>
+          </div>
+          <div class="space-y-1">
+            <div class="text-[11px] font-bold uppercase tracking-wide text-[var(--muted-foreground)]">Pace &amp; Flow</div>
+            <div class="flex flex-wrap items-center gap-1.5" id="pace-group">
+              <button class="pill-btn active" data-pace="endless">Endless</button>
+              <button class="pill-btn" data-pace="blitz60">60s</button>
+              <button class="pill-btn" data-pace="blitz120">120s</button>
+              <button class="pill-btn" data-pace="run15">15-Item</button>
+              <label class="inline-flex items-center gap-1.5 text-xs ml-1 cursor-pointer select-none" title="Auto-advance when every box is correct">
+                <input id="chk-auto" type="checkbox" class="accent-[var(--primary)]" />
+                <span>Auto-Next</span>
+              </label>
+            </div>
           </div>
         </div>
       </div>
@@ -403,40 +414,44 @@
             </table>
           </div>
           <div class="stat-card text-xs space-y-1">
-            <div><strong>SMD R / L Rules:</strong> <code>4R7 = 4.7 &Omega;</code>, <code>R047 = 0.047 &Omega;</code> (R = &Omega; decimal); <code>10L0 = 10 m&Omega;</code> (L = m&Omega; decimal).</div>
+            <div><strong>SMD R / L / EIA-96:</strong> <code>4R7 = 4.7 &Omega;</code>, <code>R047 = 0.047 &Omega;</code>; <code>10L0 = 10 m&Omega;</code>; EIA-96 mults: <code>Y=&times;0.01, X=&times;0.1, A=&times;1, B=&times;10, C=&times;100, D=&times;1k</code> (e.g. <code>01=100, 30=200, 68=499, 85=750, 96=976</code>).</div>
             <div><strong>Polarity:</strong> <strong>Al Electrolytic</strong> stripe + shorter lead = <strong>&minus;</strong> &nbsp;|&nbsp; <strong>Tantalum</strong> white band + longer lead = <strong>+</strong>.</div>
             <div><strong>Accepted Inputs:</strong> Mult: type exponent in <code>&times;10^___</code> (e.g. <code>2</code>, <code>3</code>, <code>-1</code>) &bull; Final R: <code>4.7k</code>, <code>4700</code> &bull; Final C: <code>47n</code>, <code>0.1uF</code>, <code>100pF</code>.</div>
           </div>
         </div>
 
         <div class="space-y-2">
-          <div class="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">3. Matsusada Rated Voltage [V] Character Codes</div>
+          <div class="text-xs font-bold uppercase tracking-wide text-[var(--primary)]">3. Matsusada Rated Voltage [V] Character Codes (Full Table)</div>
           <div class="overflow-x-auto border border-[var(--border)] rounded-lg">
-            <table class="w-full text-[11px] text-center border-collapse mono-num">
+            <table class="w-full text-[10.5px] text-center border-collapse mono-num">
               <thead>
                 <tr class="bg-[var(--background)] border-b border-[var(--border)] text-[var(--muted-foreground)]">
-                  <th class="py-1.5 px-1.5 font-bold">Pre \ Let</th>
+                  <th class="py-1.5 px-1 font-bold">Pre</th>
                   <th class="py-1.5 px-1 font-bold">A</th>
+                  <th class="py-1.5 px-1 font-bold">B</th>
                   <th class="py-1.5 px-1 font-bold">C</th>
                   <th class="py-1.5 px-1 font-bold">D</th>
                   <th class="py-1.5 px-1 font-bold">E</th>
+                  <th class="py-1.5 px-1 font-bold">F</th>
                   <th class="py-1.5 px-1 font-bold">G</th>
                   <th class="py-1.5 px-1 font-bold">H</th>
                   <th class="py-1.5 px-1 font-bold">J</th>
                   <th class="py-1.5 px-1 font-bold">K</th>
+                  <th class="py-1.5 px-1 font-bold">P</th>
                   <th class="py-1.5 px-1 font-bold">V</th>
+                  <th class="py-1.5 px-1 font-bold">W</th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-[var(--border)]">
-                <tr><td class="py-1.5 font-bold bg-[var(--background)]">0 (&times;1)</td><td>1</td><td>1.6</td><td>2</td><td>2.5</td><td>4</td><td>5</td><td>6.3</td><td>8</td><td>3.5</td></tr>
-                <tr><td class="py-1.5 font-bold bg-[var(--background)]">1 (&times;10)</td><td>10</td><td>16</td><td>20</td><td>25</td><td>40</td><td>50</td><td>63</td><td>80</td><td>35</td></tr>
-                <tr><td class="py-1.5 font-bold bg-[var(--background)]">2 (&times;100)</td><td>100</td><td>160</td><td>200</td><td>250</td><td>400</td><td>500</td><td>630</td><td>800</td><td>350</td></tr>
-                <tr><td class="py-1.5 font-bold bg-[var(--background)]">3 (&times;1k)</td><td>1000</td><td>1600</td><td>2000</td><td>2500</td><td>4000</td><td>5000</td><td>6300</td><td>8000</td><td>3500</td></tr>
+                <tr><td class="py-1 font-bold bg-[var(--background)]">0</td><td>1</td><td>1.25</td><td>1.6</td><td>2</td><td>2.5</td><td>3.15</td><td>4</td><td>5</td><td>6.3</td><td>8</td><td>1.8</td><td>3.5</td><td>4.5</td></tr>
+                <tr><td class="py-1 font-bold bg-[var(--background)]">1</td><td>10</td><td>12.5</td><td>16</td><td>20</td><td>25</td><td>31.5</td><td>40</td><td>50</td><td>63</td><td>80</td><td>18</td><td>35</td><td>45</td></tr>
+                <tr><td class="py-1 font-bold bg-[var(--background)]">2</td><td>100</td><td>125</td><td>160</td><td>200</td><td>250</td><td>315</td><td>400</td><td>500</td><td>630</td><td>800</td><td>180</td><td>350</td><td>450</td></tr>
+                <tr><td class="py-1 font-bold bg-[var(--background)]">3</td><td>1k</td><td>1.25k</td><td>1.6k</td><td>2k</td><td>2.5k</td><td>3.15k</td><td>4k</td><td>5k</td><td>6.3k</td><td>8k</td><td>1.8k</td><td>3.5k</td><td>4.5k</td></tr>
               </tbody>
             </table>
           </div>
           <div class="stat-card text-xs text-[var(--muted-foreground)]">
-            <strong>Example:</strong> <code>0E = 1 &times; 2.5 = 2.5V</code> &bull; <code>1C = 10 &times; 1.6 = 16V</code> &bull; <code>1E = 10 &times; 2.5 = 25V</code> &bull; <code>1H = 10 &times; 5 = 50V</code> &bull; <code>2A = 100 &times; 1 = 100V</code>.
+            <strong>Difficulty Guide:</strong> <strong>Easy</strong> = core E6/10⁰–10⁴ &bull; <strong>Normal</strong> = all 8 decks &bull; <strong>Hard</strong> = Gold/Silver/Gray/White mults, ±0.1–0.5%, uncommon B/F/P/W voltage codes, Tantalum &amp; L-mΩ &bull; <strong>Expert</strong> = Hard + EIA-96 + blind mode!
           </div>
         </div>
       </div>
@@ -463,25 +478,55 @@
     const DIGIT_KEYS = ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet', 'grey', 'white'];
 
     const VOLT_CODES = [
-      { code: '0E', v: 2.5,  pre: 1,    letVal: 2.5, letCh: 'E' },
-      { code: '0G', v: 4,    pre: 1,    letVal: 4,   letCh: 'G' },
-      { code: '0H', v: 5,    pre: 1,    letVal: 5,   letCh: 'H' },
-      { code: '0J', v: 6.3,  pre: 1,    letVal: 6.3, letCh: 'J' },
-      { code: '1A', v: 10,   pre: 10,   letVal: 1,   letCh: 'A' },
-      { code: '1C', v: 16,   pre: 10,   letVal: 1.6, letCh: 'C' },
-      { code: '1D', v: 20,   pre: 10,   letVal: 2,   letCh: 'D' },
-      { code: '1E', v: 25,   pre: 10,   letVal: 2.5, letCh: 'E' },
-      { code: '1V', v: 35,   pre: 10,   letVal: 3.5, letCh: 'V' },
-      { code: '1H', v: 50,   pre: 10,   letVal: 5,   letCh: 'H' },
-      { code: '1J', v: 63,   pre: 10,   letVal: 6.3, letCh: 'J' },
-      { code: '2A', v: 100,  pre: 100,  letVal: 1,   letCh: 'A' },
-      { code: '2C', v: 160,  pre: 100,  letVal: 1.6, letCh: 'C' },
-      { code: '2D', v: 200,  pre: 100,  letVal: 2,   letCh: 'D' },
-      { code: '2E', v: 250,  pre: 100,  letVal: 2.5, letCh: 'E' },
-      { code: '2G', v: 400,  pre: 100,  letVal: 4,   letCh: 'G' },
-      { code: '2H', v: 500,  pre: 100,  letVal: 5,   letCh: 'H' },
-      { code: '2J', v: 630,  pre: 100,  letVal: 6.3, letCh: 'J' },
-      { code: '3A', v: 1000, pre: 1000, letVal: 1,   letCh: 'A' }
+      { code: '0E', v: 2.5,  pre: 1,    letVal: 2.5,  letCh: 'E', tier: 'normal' },
+      { code: '0G', v: 4,    pre: 1,    letVal: 4,    letCh: 'G', tier: 'normal' },
+      { code: '0H', v: 5,    pre: 1,    letVal: 5,    letCh: 'H', tier: 'normal' },
+      { code: '0J', v: 6.3,  pre: 1,    letVal: 6.3,  letCh: 'J', tier: 'normal' },
+      { code: '1A', v: 10,   pre: 10,   letVal: 1,    letCh: 'A', tier: 'easy' },
+      { code: '1C', v: 16,   pre: 10,   letVal: 1.6,  letCh: 'C', tier: 'easy' },
+      { code: '1D', v: 20,   pre: 10,   letVal: 2,    letCh: 'D', tier: 'easy' },
+      { code: '1E', v: 25,   pre: 10,   letVal: 2.5,  letCh: 'E', tier: 'easy' },
+      { code: '1V', v: 35,   pre: 10,   letVal: 3.5,  letCh: 'V', tier: 'normal' },
+      { code: '1H', v: 50,   pre: 10,   letVal: 5,    letCh: 'H', tier: 'easy' },
+      { code: '1J', v: 63,   pre: 10,   letVal: 6.3,  letCh: 'J', tier: 'normal' },
+      { code: '2A', v: 100,  pre: 100,  letVal: 1,    letCh: 'A', tier: 'easy' },
+      { code: '2C', v: 160,  pre: 100,  letVal: 1.6,  letCh: 'C', tier: 'normal' },
+      { code: '2D', v: 200,  pre: 100,  letVal: 2,    letCh: 'D', tier: 'normal' },
+      { code: '2E', v: 250,  pre: 100,  letVal: 2.5,  letCh: 'E', tier: 'normal' },
+      { code: '2G', v: 400,  pre: 100,  letVal: 4,    letCh: 'G', tier: 'normal' },
+      { code: '2H', v: 500,  pre: 100,  letVal: 5,    letCh: 'H', tier: 'normal' },
+      { code: '2J', v: 630,  pre: 100,  letVal: 6.3,  letCh: 'J', tier: 'normal' },
+      { code: '3A', v: 1000, pre: 1000, letVal: 1,    letCh: 'A', tier: 'normal' },
+      // Hard / Expert full-table uncommon Matsusada letters (B, F, P, W, 3x)
+      { code: '0B', v: 1.25, pre: 1,    letVal: 1.25, letCh: 'B', tier: 'hard' },
+      { code: '0F', v: 3.15, pre: 1,    letVal: 3.15, letCh: 'F', tier: 'hard' },
+      { code: '0P', v: 1.8,  pre: 1,    letVal: 1.8,  letCh: 'P', tier: 'hard' },
+      { code: '0W', v: 4.5,  pre: 1,    letVal: 4.5,  letCh: 'W', tier: 'hard' },
+      { code: '1B', v: 12.5, pre: 10,   letVal: 1.25, letCh: 'B', tier: 'hard' },
+      { code: '1F', v: 31.5, pre: 10,   letVal: 3.15, letCh: 'F', tier: 'hard' },
+      { code: '1P', v: 18,   pre: 10,   letVal: 1.8,  letCh: 'P', tier: 'hard' },
+      { code: '1W', v: 45,   pre: 10,   letVal: 4.5,  letCh: 'W', tier: 'hard' },
+      { code: '2F', v: 315,  pre: 100,  letVal: 3.15, letCh: 'F', tier: 'hard' },
+      { code: '2P', v: 180,  pre: 100,  letVal: 1.8,  letCh: 'P', tier: 'hard' },
+      { code: '2W', v: 450,  pre: 100,  letVal: 4.5,  letCh: 'W', tier: 'hard' },
+      { code: '3E', v: 2500, pre: 1000, letVal: 2.5,  letCh: 'E', tier: 'hard' },
+      { code: '3J', v: 6300, pre: 1000, letVal: 6.3,  letCh: 'J', tier: 'hard' },
+      { code: '3W', v: 4500, pre: 1000, letVal: 4.5,  letCh: 'W', tier: 'hard' }
+    ];
+
+    const EIA96_CASES = [
+      { code: '01Y', dCode: '01', base: 100, lCh: 'Y', exp: -2, ohms: 1 },
+      { code: '01X', dCode: '01', base: 100, lCh: 'X', exp: -1, ohms: 10 },
+      { code: '01A', dCode: '01', base: 100, lCh: 'A', exp: 0,  ohms: 100 },
+      { code: '01B', dCode: '01', base: 100, lCh: 'B', exp: 1,  ohms: 1000 },
+      { code: '01C', dCode: '01', base: 100, lCh: 'C', exp: 2,  ohms: 10000 },
+      { code: '30B', dCode: '30', base: 200, lCh: 'B', exp: 1,  ohms: 2000 },
+      { code: '30C', dCode: '30', base: 200, lCh: 'C', exp: 2,  ohms: 20000 },
+      { code: '68B', dCode: '68', base: 499, lCh: 'B', exp: 1,  ohms: 4990 },
+      { code: '68C', dCode: '68', base: 499, lCh: 'C', exp: 2,  ohms: 49900 },
+      { code: '85A', dCode: '85', base: 750, lCh: 'A', exp: 0,  ohms: 750 },
+      { code: '85B', dCode: '85', base: 750, lCh: 'B', exp: 1,  ohms: 7500 },
+      { code: '96B', dCode: '96', base: 976, lCh: 'B', exp: 1,  ohms: 9760 }
     ];
 
     const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
@@ -1018,11 +1063,23 @@
     // ==================== 8 PER-BAND / PER-DIGIT GENERATORS ====================
 
     // 1. 4-Band Resistor (5 boxes: B1, B2, B3 Mult, B4 Tol, Final R)
-    function gen4BandResistor() {
-      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const multKey = pick(['gold', 'black', 'brown', 'red', 'orange', 'yellow', 'green']);
-      const tolKey = pick(['gold', 'gold', 'silver', 'brown', 'red']);
+    function gen4BandResistor(diff = state.diff) {
+      let d1, d2, multKey, tolKey;
+      if (diff === 'easy') {
+        [d1, d2] = pick([[1, 0], [1, 5], [2, 2], [3, 3], [4, 7], [5, 6], [6, 8]]);
+        multKey = pick(['black', 'brown', 'red', 'orange', 'yellow']);
+        tolKey = pick(['gold', 'silver']);
+      } else if (diff === 'hard' || diff === 'expert') {
+        // Confusing color pairs + fractional (Gold/Silver) & Giga/Mega (Violet/Gray/White) multipliers
+        [d1, d2] = pick([[1, 2], [2, 3], [6, 7], [7, 8], [8, 9], [4, 9], [5, 6], [3, 4], [9, 8], [7, 6]]);
+        multKey = pick(['gold', 'silver', 'blue', 'violet', 'grey', 'white']);
+        tolKey = pick(['brown', 'red', 'green', 'blue', 'violet', 'gold', 'silver']);
+      } else {
+        d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        multKey = pick(['gold', 'black', 'brown', 'red', 'orange', 'yellow', 'green']);
+        tolKey = pick(['gold', 'gold', 'silver', 'brown', 'red']);
+      }
       const bands = [DIGIT_KEYS[d1], DIGIT_KEYS[d2], multKey, tolKey];
       const base = d1 * 10 + d2;
       const ohms = base * COLORS[multKey].mult;
@@ -1049,12 +1106,25 @@
     }
 
     // 2. 5-Band Resistor (6 boxes: B1, B2, B3, B4 Mult, B5 Tol, Final R)
-    function gen5BandResistor() {
-      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const d3 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const multKey = pick(['gold', 'black', 'brown', 'red', 'orange', 'yellow']);
-      const tolKey = pick(['brown', 'brown', 'red', 'green', 'blue', 'violet']);
+    function gen5BandResistor(diff = state.diff) {
+      let d1, d2, d3, multKey, tolKey;
+      if (diff === 'easy') {
+        [d1, d2, d3] = pick([[1, 0, 0], [2, 2, 0], [3, 3, 0], [4, 7, 0], [6, 8, 0]]);
+        multKey = pick(['black', 'brown', 'red', 'orange']);
+        tolKey = pick(['brown', 'red']);
+      } else if (diff === 'hard' || diff === 'expert') {
+        d1 = pick([1, 2, 3, 6, 7, 8, 9]);
+        d2 = pick([1, 2, 3, 6, 7, 8, 9]);
+        d3 = pick([1, 3, 4, 6, 7, 8, 9]);
+        multKey = pick(['silver', 'gold', 'green', 'blue', 'violet']);
+        tolKey = pick(['green', 'blue', 'violet', 'red']);
+      } else {
+        d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        d3 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+        multKey = pick(['gold', 'black', 'brown', 'red', 'orange', 'yellow']);
+        tolKey = pick(['brown', 'brown', 'red', 'green', 'blue', 'violet']);
+      }
       const bands = [DIGIT_KEYS[d1], DIGIT_KEYS[d2], DIGIT_KEYS[d3], multKey, tolKey];
       const base = d1 * 100 + d2 * 10 + d3;
       const ohms = base * COLORS[multKey].mult;
@@ -1082,13 +1152,13 @@
     }
 
     // 3. 6-Band Resistor (7 boxes: B1, B2, B3, B4 Mult, B5 Tol, B6 TCR, Final R)
-    function gen6BandResistor() {
-      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const d3 = pick([0, 2, 5, 7]);
-      const multKey = pick(['black', 'brown', 'red', 'orange']);
-      const tolKey = pick(['brown', 'red', 'green']);
-      const tcrKey = pick(['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet']);
+    function gen6BandResistor(diff = state.diff) {
+      const d1 = pick(diff === 'easy' ? [1, 2, 4] : [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const d2 = pick(diff === 'easy' ? [0, 2, 7] : [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const d3 = pick(diff === 'easy' ? [0, 5] : [1, 2, 3, 5, 7, 8, 9]);
+      const multKey = pick(diff === 'hard' || diff === 'expert' ? ['silver', 'gold', 'yellow', 'green', 'blue'] : ['black', 'brown', 'red', 'orange']);
+      const tolKey = pick(diff === 'hard' || diff === 'expert' ? ['green', 'blue', 'violet'] : ['brown', 'red', 'green']);
+      const tcrKey = pick(diff === 'easy' ? ['brown', 'red', 'yellow'] : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'violet']);
       const bands = [DIGIT_KEYS[d1], DIGIT_KEYS[d2], DIGIT_KEYS[d3], multKey, tolKey, tcrKey];
       const base = d1 * 100 + d2 * 10 + d3;
       const ohms = base * COLORS[multKey].mult;
@@ -1117,9 +1187,47 @@
       };
     }
 
-    // 4. SMD Chip Resistor (Per-Digit for 3-digit & 4-digit; Role + Value for R/L notation!)
-    function genSMDResistor() {
-      const mode = pick(['3d', '4d', 'R', 'L']);
+    // 4. SMD Chip Resistor (Per-Digit for 3-digit & 4-digit; Role + Value for R/L; EIA-96 in Hard/Expert!)
+    function genSMDResistor(diff = state.diff) {
+      const modePool = diff === 'easy'
+        ? ['3d', '3d', 'R']
+        : diff === 'hard'
+          ? ['4d', 'R', 'L', 'L', 'eia']
+          : diff === 'expert'
+            ? ['4d', 'L', 'eia', 'eia']
+            : ['3d', '4d', 'R', 'L'];
+      const mode = pick(modePool);
+      if (mode === 'eia') {
+        const ec = pick(EIA96_CASES);
+        return {
+          deck: 'smd',
+          badge: 'SMD EIA-96 (1% PRECISION)',
+          badgeCls: 'badge-res',
+          cat: 'SMD Chip R (R/L)',
+          promptText: 'EngA2Z EIA-96: enter 3-digit base for code, letter exponent (10^n), and final resistance',
+          svg: renderSMDResistorSVG(ec.code, 'EIA-96 1% Precision SMD Code'),
+          bandKeys: null,
+          fields: [
+            {
+              label: `Code "${ec.dCode}" Base`, placeholder: 'e.g. 100, 499', expectedText: `${ec.base}`,
+              check(raw) {
+                const ok = approxEq(parsePlainNum(raw), ec.base);
+                return { ok, explain: ok ? `✓ EIA-96 "${ec.dCode}" = ${ec.base}` : `✗ EIA-96 "${ec.dCode}" maps to ${ec.base}` };
+              }
+            },
+            {
+              label: `Letter "${ec.lCh}" Mult`, prefix: '10^', placeholder: '-2 to 3', expectedText: `${ec.exp}`,
+              check(raw) {
+                const ok = parseExponent(raw) === ec.exp;
+                return { ok, explain: ok ? `✓ "${ec.lCh}" = 10^${ec.exp}` : `✗ EIA-96 "${ec.lCh}" = 10^${ec.exp}` };
+              }
+            },
+            makeFinalOhmsField(ec.ohms, ec.base, `×10^${ec.exp}`)
+          ],
+          answerSummary: fmtOhmsStr(ec.ohms),
+          summaryRule: `EIA-96 ${ec.code} → ${ec.base} × 10^${ec.exp} Ω = ${fmtOhmsStr(ec.ohms)}.`
+        };
+      }
       if (mode === '3d') {
         const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
         const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8]);
@@ -1282,12 +1390,18 @@
     }
 
     // 5. 3-Band & 4-Band Color-Coded Capacitor (Exact EngineeringA2Z Capacitor Table!)
-    function genColorBandCap() {
-      const is4 = Math.random() < 0.65;
-      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8, 9]);
-      const d2 = pick([0, 1, 2, 3, 4, 5, 6, 7, 8]);
-      const multKey = pick(['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'gold', 'silver']);
-      const tolKey = pick(['brown', 'red', 'green', 'gold', 'silver']);
+    function genColorBandCap(diff = state.diff) {
+      const is4 = diff === 'easy' ? false : (diff === 'hard' || diff === 'expert' ? true : Math.random() < 0.65);
+      const d1 = pick(diff === 'easy' ? [1, 2, 3, 4] : [1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      const d2 = pick(diff === 'easy' ? [0, 2, 7] : [0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      const multKey = pick(
+        diff === 'easy'
+          ? ['black', 'brown', 'red', 'orange']
+          : diff === 'hard' || diff === 'expert'
+            ? ['gold', 'silver', 'yellow', 'green', 'blue']
+            : ['black', 'brown', 'red', 'orange', 'yellow', 'green', 'blue', 'gold', 'silver']
+      );
+      const tolKey = pick(diff === 'hard' || diff === 'expert' ? ['brown', 'red', 'green', 'silver'] : ['brown', 'red', 'green', 'gold', 'silver']);
       const bands = is4 ? [DIGIT_KEYS[d1], DIGIT_KEYS[d2], multKey, tolKey] : [DIGIT_KEYS[d1], DIGIT_KEYS[d2], multKey];
       const base = d1 * 10 + d2;
       const pf = base * COLORS[multKey].mult;
@@ -1316,10 +1430,10 @@
     }
 
     // 6. Ceramic / Film 3-Digit Capacitor (Per-Digit: D1, D2, Mult pF, Final Cap)
-    function genCeramic3Digit() {
-      const d1 = pick([1, 2, 3, 4, 5, 6, 7, 8]);
-      const d2 = pick([0, 2, 3, 5, 6, 7, 8]);
-      const exp = pick([0, 1, 2, 3, 4, 5, 6]);
+    function genCeramic3Digit(diff = state.diff) {
+      const d1 = pick(diff === 'easy' ? [1, 2, 4] : [1, 2, 3, 4, 5, 6, 7, 8]);
+      const d2 = pick(diff === 'easy' ? [0, 2, 7] : [0, 2, 3, 5, 6, 7, 8]);
+      const exp = pick(diff === 'easy' ? [1, 2, 3, 4] : diff === 'hard' || diff === 'expert' ? [0, 4, 5, 6] : [0, 1, 2, 3, 4, 5, 6]);
       const code = `${d1}${d2}${exp}`;
       const base = d1 * 10 + d2;
       const mult = Math.pow(10, exp);
@@ -1355,8 +1469,13 @@
     }
 
     // 7. Matsusada Alphabetic Rated Voltage Code (Prefix Mult, Letter Base, Final Voltage)
-    function genVoltageCode() {
-      const item = pick(VOLT_CODES);
+    function genVoltageCode(diff = state.diff) {
+      const vPool = diff === 'easy'
+        ? VOLT_CODES.filter((x) => x.tier === 'easy')
+        : diff === 'hard' || diff === 'expert'
+          ? VOLT_CODES.filter((x) => x.tier === 'hard')
+          : VOLT_CODES.filter((x) => x.tier !== 'hard');
+      const item = pick(vPool);
       const capCode = pick(['102', '103', '104', '223', '473', '474']);
       const prefixChar = item.code[0];
 
@@ -1398,9 +1517,9 @@
     }
 
     // 8. Matsusada Aluminum Electrolytic vs Tantalum Polarity & Conversion
-    function genPolarityCap() {
-      const isTantalum = Math.random() < 0.45;
-      const uf = pick([1, 2.2, 4.7, 10, 22, 47, 100, 220, 470]);
+    function genPolarityCap(diff = state.diff) {
+      const isTantalum = diff === 'easy' ? false : (diff === 'hard' || diff === 'expert' ? Math.random() < 0.7 : Math.random() < 0.45);
+      const uf = pick(diff === 'easy' ? [10, 47, 100] : diff === 'hard' || diff === 'expert' ? [0.47, 2.2, 4.7, 33, 68, 330, 470] : [1, 2.2, 4.7, 10, 22, 47, 100, 220, 470]);
       const volt = pick([10, 16, 25, 35, 50]);
       const valLabel = `${uf} µF`;
       const voltLabel = `${volt}V`;
@@ -1478,7 +1597,8 @@
     // ==================== GAME STATE ====================
     const state = {
       deck: 'mixed',
-      pace: 'blitz60',
+      diff: 'normal',
+      pace: 'endless',
       showBandLabels: true,
       running: false,
       itemDone: false,
@@ -1516,13 +1636,19 @@
         pol: [genPolarityCap],
         mixed: GENERATORS
       };
-      const pool = mapByDeck[state.deck] || GENERATORS;
+      const mixedByDiff = {
+        easy:   [gen4BandResistor, gen4BandResistor, genSMDResistor, genCeramic3Digit, genVoltageCode, genPolarityCap],
+        normal: GENERATORS,
+        hard:   [gen5BandResistor, gen6BandResistor, genSMDResistor, genColorBandCap, genVoltageCode, genPolarityCap, gen4BandResistor],
+        expert: [gen5BandResistor, gen6BandResistor, genSMDResistor, genColorBandCap, genVoltageCode, genPolarityCap]
+      };
+      const pool = state.deck === 'mixed' ? (mixedByDiff[state.diff] || GENERATORS) : (mapByDeck[state.deck] || GENERATORS);
       for (let tries = 0; tries < 30; tries++) {
-        const q = pick(pool)();
+        const q = pick(pool)(state.diff);
         if (state.currentQ && q.answerSummary === state.currentQ.answerSummary && q.deck === state.currentQ.deck) continue;
         return q;
       }
-      return pick(pool)();
+      return pick(pool)(state.diff);
     }
 
     function renderBandLabels() {
@@ -1859,6 +1985,26 @@
         document.querySelectorAll('#deck-group .pill-btn').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
         state.deck = btn.dataset.deck;
+        startSession();
+      });
+    });
+
+    document.querySelectorAll('#diff-group .pill-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#diff-group .pill-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.diff = btn.dataset.diff;
+        // Expert auto-enables blind test (hides Band Names & Chart); Easy/Normal restores them
+        const wantHelpers = state.diff !== 'expert';
+        state.showBandLabels = wantHelpers;
+        const lblBtn = document.getElementById('btn-labels');
+        lblBtn.textContent = `Band Names: ${wantHelpers ? 'ON' : 'OFF'}`;
+        lblBtn.classList.toggle('active', wantHelpers);
+        const sec = document.getElementById('cheat-sheet');
+        sec.classList.toggle('hidden', !wantHelpers);
+        const chBtn = document.getElementById('btn-cheat');
+        chBtn.textContent = `Chart Below: ${wantHelpers ? 'ON' : 'OFF'}`;
+        chBtn.classList.toggle('active', wantHelpers);
         startSession();
       });
     });
